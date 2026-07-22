@@ -1,13 +1,16 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { azkarData, type AzkarItem } from "@/data/azkarData";
 import { motion, AnimatePresence } from "motion/react";
-import { 
-  X, Bookmark, ChevronLeft, ChevronUp, ChevronDown, Info, Share2 
-} from "lucide-react";
 import {
-  hisnAlMuslimData,
-  type HisnCategory,
-} from "@/data/hisnAlMuslimData";
+  X,
+  Bookmark,
+  ChevronLeft,
+  ChevronUp,
+  ChevronDown,
+  Info,
+  Share2,
+} from "lucide-react";
+import { hisnAlMuslimData, type HisnCategory } from "@/data/hisnAlMuslimData";
 
 type Props = {
   azkarType: "morning" | "evening" | "sleep" | "post_prayer" | "hisn";
@@ -81,17 +84,14 @@ export default function AzkarCounterScreen({
         return azkarData.postPrayerAzkar;
       case "hisn":
         return hisnAlMuslimData.getAzkarByCategory(
-          hisnCategory as HisnCategory
+          hisnCategory as HisnCategory,
         );
       default:
         return [];
     }
   })();
 
-  const title =
-    azkarType === "hisn"
-      ? hisnCategory
-      : titleMap[azkarType];
+  const title = azkarType === "hisn" ? hisnCategory : titleMap[azkarType];
 
   const total = items.length;
   const item = items[currentIndex];
@@ -149,12 +149,12 @@ export default function AzkarCounterScreen({
     const nextSize = sizes[nextIndex];
     setFontSize(nextSize);
     localStorage.setItem("azkar_font_size", nextSize.toString());
-    
+
     const labels: Record<number, string> = {
       18: "حجم الخط: صغير",
       22: "حجم الخط: متوسط",
       26: "حجم الخط: كبير",
-      30: "حجم الخط: كبير جداً"
+      30: "حجم الخط: كبير جداً",
     };
     triggerToast(labels[nextSize]);
   };
@@ -173,8 +173,10 @@ export default function AzkarCounterScreen({
     const nextVal = !autoTransition;
     setAutoTransition(nextVal);
     localStorage.setItem("azkar_auto_transition", nextVal ? "true" : "false");
-    triggerToast(nextVal ? "تم تفعيل الانتقال التلقائي" : "تم إيقاف الانتقال التلقائي");
-    
+    triggerToast(
+      nextVal ? "تم تفعيل الانتقال التلقائي" : "تم إيقاف الانتقال التلقائي",
+    );
+
     // If transitioning ON and current zikr is already completed, schedule immediate jump
     if (nextVal && isComplete && !isLast) {
       if (transitionTimerRef.current) {
@@ -225,7 +227,8 @@ export default function AzkarCounterScreen({
       navigator.vibrate(15);
     }
     try {
-      const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+      const AudioCtx =
+        window.AudioContext || (window as any).webkitAudioContext;
       if (!AudioCtx) return;
       const audioCtx = new AudioCtx();
       const osc = audioCtx.createOscillator();
@@ -233,14 +236,17 @@ export default function AzkarCounterScreen({
       osc.type = "sine";
       osc.frequency.setValueAtTime(800, audioCtx.currentTime);
       gain.gain.setValueAtTime(0.015, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+      gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        audioCtx.currentTime + 0.04,
+      );
       osc.connect(gain);
       gain.connect(audioCtx.destination);
       osc.start();
       osc.stop(audioCtx.currentTime + 0.04);
-      
+
       setTimeout(() => {
-        if (audioCtx.state !== 'closed') audioCtx.close();
+        if (audioCtx.state !== "closed") audioCtx.close();
       }, 100);
     } catch {}
   };
@@ -250,14 +256,18 @@ export default function AzkarCounterScreen({
       navigator.vibrate([35, 45, 35]);
     }
     try {
-      const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+      const AudioCtx =
+        window.AudioContext || (window as any).webkitAudioContext;
       if (!AudioCtx) return;
       const audioCtx = new AudioCtx();
       const osc1 = audioCtx.createOscillator();
       const gain1 = audioCtx.createGain();
       osc1.frequency.setValueAtTime(880, audioCtx.currentTime);
       gain1.gain.setValueAtTime(0.02, audioCtx.currentTime);
-      gain1.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+      gain1.gain.exponentialRampToValueAtTime(
+        0.001,
+        audioCtx.currentTime + 0.08,
+      );
       osc1.connect(gain1);
       gain1.connect(audioCtx.destination);
       osc1.start();
@@ -269,16 +279,19 @@ export default function AzkarCounterScreen({
           const gain2 = audioCtx.createGain();
           osc2.frequency.setValueAtTime(1109, audioCtx.currentTime);
           gain2.gain.setValueAtTime(0.025, audioCtx.currentTime);
-          gain2.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
+          gain2.gain.exponentialRampToValueAtTime(
+            0.001,
+            audioCtx.currentTime + 0.12,
+          );
           osc2.connect(gain2);
           gain2.connect(audioCtx.destination);
           osc2.start();
           osc2.stop(audioCtx.currentTime + 0.12);
         } catch {}
       }, 75);
-      
+
       setTimeout(() => {
-        if (audioCtx.state !== 'closed') audioCtx.close();
+        if (audioCtx.state !== "closed") audioCtx.close();
       }, 300);
     } catch {}
   };
@@ -340,19 +353,18 @@ export default function AzkarCounterScreen({
       transition={{ type: "spring", damping: 28, stiffness: 220 }}
       dir="rtl"
       className="fixed inset-0 z-50 flex flex-col bg-[#ece7de] md:max-w-[430px] md:mx-auto md:shadow-[0_24px_64px_rgba(43,26,16,0.3)] md:my-6 md:rounded-[40px] md:border md:border-white/20 overflow-hidden"
-     
     >
       {/* ── HEADER NAVIGATION ROW ── */}
       <header className="sticky top-0 z-10 flex items-center justify-between px-6 pt-6 pb-2">
         {/* Bookmark Action */}
-        <button 
+        <button
           onClick={(e) => {
             e.stopPropagation();
             toggleBookmark();
           }}
           className={`flex h-11 w-11 items-center justify-center rounded-full border shadow-sm transition-all duration-300 ${
-            isBookmarked 
-              ? "bg-[#b88a4f] border-[#b88a4f] text-white shadow-[#b88a4f]/20 scale-105" 
+            isBookmarked
+              ? "bg-[#b88a4f] border-[#b88a4f] text-white shadow-[#b88a4f]/20 scale-105"
               : "cut-crystal-capsule text-[#7f6a55] hover:text-[#2b1a10]"
           }`}
           title="حفظ في المفضلة"
@@ -387,8 +399,8 @@ export default function AzkarCounterScreen({
           }}
           disabled={currentIndex === 0}
           className={`mb-1.5 flex h-8 w-12 items-center justify-center rounded-full transition-all duration-300 ${
-            currentIndex === 0 
-              ? "opacity-15 cursor-not-allowed text-[#7f6a55]/40" 
+            currentIndex === 0
+              ? "opacity-15 cursor-not-allowed text-[#7f6a55]/40"
               : "text-[#7f6a55] hover:text-[#2b1a10] hover:translate-y-[-2px] active:scale-90"
           }`}
           title="الذكر السابق"
@@ -400,7 +412,7 @@ export default function AzkarCounterScreen({
         <div className="relative w-full h-[390px] flex items-center justify-center">
           {/* Layered Card 1 (Bottom stacked) */}
           <div className="absolute top-2 bottom-[-10px] inset-x-5 -z-10 cut-crystal-satin rounded-[28px] scale-[0.96] origin-bottom transition-all duration-300 pointer-events-none" />
-          
+
           {/* Layered Card 2 (Bottom stacked further) */}
           <div className="absolute top-4 bottom-[-20px] inset-x-10 -z-20 cut-crystal-satin rounded-[28px] scale-[0.92] origin-bottom transition-all duration-300 pointer-events-none" />
 
@@ -428,20 +440,25 @@ export default function AzkarCounterScreen({
               }}
               className="absolute inset-0 w-full h-full cut-crystal-satin p-6 md:p-8 rounded-[28px] shadow-lg flex flex-col justify-between cursor-pointer select-none overflow-hidden touch-none"
               style={{
-                touchAction: "none"
+                touchAction: "none",
               }}
             >
               {/* Sleek Top Edge Progress Indicator */}
               <div className="absolute top-0 inset-x-0 h-[4px] bg-[#ece7de] rounded-t-[28px] overflow-hidden">
-                <motion.div 
+                <motion.div
                   className="h-full bg-gradient-to-r from-[#deab65] to-[#b88a4f]"
-                  animate={{ width: `${Math.min((currentCount / item.count) * 100, 100)}%` }}
+                  animate={{
+                    width: `${Math.min((currentCount / item.count) * 100, 100)}%`,
+                  }}
                   transition={{ duration: 0.25 }}
                 />
               </div>
 
               {/* Top Progress Badge (Zikr sequence number) */}
-              <div className="flex justify-center" onClick={(e) => e.stopPropagation()}>
+              <div
+                className="flex justify-center"
+                onClick={(e) => e.stopPropagation()}
+              >
                 <span className="px-4 py-0.5 rounded-full bg-[#fff8e1] text-[#b88a4f] text-[12px] font-bold tracking-tight tabular-nums border border-[#e6dccf]/60 shadow-sm">
                   {total} / {currentIndex + 1}
                 </span>
@@ -450,11 +467,11 @@ export default function AzkarCounterScreen({
               {/* Scrollable text area with robust overflow vertical alignment */}
               <div className="flex-1 overflow-y-auto hide-scrollbar my-2.5 px-1.5 flex flex-col justify-start">
                 <div className="my-auto py-2 w-full">
-                  <p 
+                  <p
                     className="text-center font-serif font-medium text-[#2b1a10] leading-relaxed select-text"
-                    style={{ 
+                    style={{
                       fontSize: `${fontSize}px`,
-                      lineHeight: "1.95"
+                      lineHeight: "1.95",
                     }}
                   >
                     {item.text}
@@ -475,15 +492,23 @@ export default function AzkarCounterScreen({
               </div>
 
               {/* Elegant, smaller counter badge */}
-              <div className="flex justify-center mb-2" onClick={(e) => e.stopPropagation()}>
-                <div className={`px-4 py-1.5 rounded-full flex items-center gap-2 border text-[13px] font-bold select-none transition-all duration-300 ${
-                  isComplete 
-                    ? "bg-[#b88a4f]/15 border-transparent text-[#b88a4f] scale-95" 
-                    : "bg-[#fff8e1] border-[#e6dccf] text-[#2b1a10]"
-                }`}>
-                  <div className={`h-1.5 w-1.5 rounded-full ${isComplete ? "bg-[#b88a4f]" : "bg-[#deab65] animate-pulse"}`} />
+              <div
+                className="flex justify-center mb-2"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div
+                  className={`px-4 py-1.5 rounded-full flex items-center gap-2 border text-[13px] font-bold select-none transition-all duration-300 ${
+                    isComplete
+                      ? "bg-[#b88a4f]/15 border-transparent text-[#b88a4f] scale-95"
+                      : "bg-[#fff8e1] border-[#e6dccf] text-[#2b1a10]"
+                  }`}
+                >
+                  <div
+                    className={`h-1.5 w-1.5 rounded-full ${isComplete ? "bg-[#b88a4f]" : "bg-[#deab65] animate-pulse"}`}
+                  />
                   <span className="font-bold tabular-nums">
-                    {currentCount} من {item.count} {item.count > 10 ? "مرة" : "مرات"}
+                    {currentCount} من {item.count}{" "}
+                    {item.count > 10 ? "مرة" : "مرات"}
                   </span>
                 </div>
               </div>
@@ -492,7 +517,10 @@ export default function AzkarCounterScreen({
               <div className="w-full h-[1px] bg-[#ece7de]/60 mb-2" />
 
               {/* Shrunken, low-profile actions row */}
-              <div className="flex items-center justify-between px-1" onClick={(e) => e.stopPropagation()}>
+              <div
+                className="flex items-center justify-between px-1"
+                onClick={(e) => e.stopPropagation()}
+              >
                 {/* Source Info Button */}
                 <button
                   onClick={(e) => {
@@ -500,8 +528,8 @@ export default function AzkarCounterScreen({
                     setShowSource(!showSource);
                   }}
                   className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold transition-all duration-200 ${
-                    showSource 
-                      ? "bg-[#b88a4f]/15 text-[#b88a4f]" 
+                    showSource
+                      ? "bg-[#b88a4f]/15 text-[#b88a4f]"
                       : "text-[#7f6a55] hover:text-[#2b1a10] hover:bg-black/5"
                   }`}
                 >
@@ -556,13 +584,19 @@ export default function AzkarCounterScreen({
             toggleAutoTransition();
           }}
           className={`px-5 py-2.5 cut-crystal-capsule font-bold text-[12.5px] shadow-sm flex items-center justify-center gap-2 ${
-            autoTransition 
-              ? "bg-[#b88a4f] border-[#b88a4f] text-white shadow-[#b88a4f]/15" 
+            autoTransition
+              ? "bg-[#b88a4f] border-[#b88a4f] text-white shadow-[#b88a4f]/15"
               : "text-[#7f6a55] hover:text-[#2b1a10]"
           }`}
         >
-          <div className={`h-1.5 w-1.5 rounded-full ${autoTransition ? "bg-white animate-pulse" : "bg-[#7f6a55]"}`} />
-          <span>{autoTransition ? "إيقاف الانتقال التلقائي" : "تفعيل الانتقال التلقائي"}</span>
+          <div
+            className={`h-1.5 w-1.5 rounded-full ${autoTransition ? "bg-white animate-pulse" : "bg-[#7f6a55]"}`}
+          />
+          <span>
+            {autoTransition
+              ? "إيقاف الانتقال التلقائي"
+              : "تفعيل الانتقال التلقائي"}
+          </span>
         </button>
       </footer>
 

@@ -15,7 +15,7 @@ const defaultTasks: DailyTask[] = [
   { id: 9, text: "صلاة العشاء في وقتها" },
   { id: 10, text: "قراءة سورة الملك قبل النوم" },
   { id: 11, text: "المحافظة على أذكار النوم" },
-  { id: 12, text: "صلاة الوتر (ولو ركعة واحدة)" }
+  { id: 12, text: "صلاة الوتر (ولو ركعة واحدة)" },
 ];
 
 export const dailyTracker = {
@@ -72,5 +72,5 @@ export const dailyTracker = {
     const total = this.tasks.length;
     if (total === 0) return 0;
     return completed / total;
-  }
+  },
 };

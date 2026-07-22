@@ -1,14 +1,14 @@
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { X, Navigation, MapPin, ChevronLeft } from 'lucide-react';
-import MapLocationPicker from './MapLocationPicker';
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "motion/react";
+import { X, Navigation, MapPin, ChevronLeft } from "lucide-react";
+import MapLocationPicker from "./MapLocationPicker";
 
 type Props = {
   isOpen: boolean;
   onClose: () => void;
   onCitySelected: (cityName: string, lat: number, lon: number) => void;
   onAutoLocationRequest: () => void;
-  
+
   // Current state
   isAutoLocation: boolean;
   setIsAutoLocation: (val: boolean) => void;
@@ -66,7 +66,10 @@ export default function ManualLocationDialog({
     <>
       <AnimatePresence>
         {isOpen && !showMapPicker && (
-          <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm sm:items-center sm:p-4" dir="rtl">
+          <div
+            className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm sm:items-center sm:p-4"
+            dir="rtl"
+          >
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -74,11 +77,11 @@ export default function ManualLocationDialog({
               className="absolute inset-0"
               onClick={onClose}
             />
-            
+
             <motion.div
-              initial={{ y: '100%' }}
+              initial={{ y: "100%" }}
               animate={{ y: 0 }}
-              exit={{ y: '100%' }}
+              exit={{ y: "100%" }}
               transition={{ type: "spring", damping: 25, stiffness: 200 }}
               className="relative w-full max-w-[400px] cut-crystal-panel rounded-t-[40px] sm:rounded-[40px] shadow-2xl flex flex-col pt-4 pb-8 px-5"
             >
@@ -92,7 +95,9 @@ export default function ManualLocationDialog({
                 >
                   <X size={20} />
                 </button>
-                <h2 className="text-[20px] font-bold text-[#2b1a10] text-center">تعديل الموقع</h2>
+                <h2 className="text-[20px] font-bold text-[#2b1a10] text-center">
+                  تعديل الموقع
+                </h2>
               </div>
 
               <div className="cut-crystal-satin rounded-[24px] p-2 shadow-sm mb-8">
@@ -102,17 +107,27 @@ export default function ManualLocationDialog({
                     <div className="w-8 h-8 rounded-full bg-[#f7f2ea] border border-[#e6dccf] flex items-center justify-center text-[#b88a4f]">
                       <Navigation size={16} className="rotate-45" />
                     </div>
-                    <span className="text-[16px] font-bold text-[#2b1a10]">تحديد الموقع تلقائي</span>
+                    <span className="text-[16px] font-bold text-[#2b1a10]">
+                      تحديد الموقع تلقائي
+                    </span>
                   </div>
-                  <div 
-                    className={`w-12 h-7 rounded-full flex items-center p-1 cursor-pointer transition-colors ${tempAutoLocation ? 'bg-[#b88a4f]' : 'bg-[#e6dccf]'}`}
-                    style={{ justifyContent: tempAutoLocation ? 'flex-end' : 'flex-start' }}
+                  <div
+                    className={`w-12 h-7 rounded-full flex items-center p-1 cursor-pointer transition-colors ${tempAutoLocation ? "bg-[#b88a4f]" : "bg-[#e6dccf]"}`}
+                    style={{
+                      justifyContent: tempAutoLocation
+                        ? "flex-end"
+                        : "flex-start",
+                    }}
                     onClick={() => setTempAutoLocation(!tempAutoLocation)}
                   >
-                    <motion.div 
+                    <motion.div
                       layout
                       className="w-5 h-5 bg-white rounded-full shadow-sm"
-                      transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                      transition={{
+                        type: "spring",
+                        stiffness: 400,
+                        damping: 30,
+                      }}
                     />
                   </div>
                 </div>
@@ -121,16 +136,21 @@ export default function ManualLocationDialog({
                 <button
                   disabled={tempAutoLocation}
                   onClick={() => setShowMapPicker(true)}
-                  className={`w-full flex items-center justify-between px-4 py-4 transition-colors ${tempAutoLocation ? 'opacity-40 cursor-not-allowed' : 'hover:bg-[#f7f2ea]/50 rounded-b-[24px]'}`}
+                  className={`w-full flex items-center justify-between px-4 py-4 transition-colors ${tempAutoLocation ? "opacity-40 cursor-not-allowed" : "hover:bg-[#f7f2ea]/50 rounded-b-[24px]"}`}
                 >
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-full bg-[#f7f2ea] border border-[#e6dccf] flex items-center justify-center text-[#b88a4f]">
                       <MapPin size={16} />
                     </div>
-                    <span className="text-[16px] font-bold text-[#2b1a10]">الموقع المحدد</span>
+                    <span className="text-[16px] font-bold text-[#2b1a10]">
+                      الموقع المحدد
+                    </span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[14px] font-bold text-[#2b1a10] truncate max-w-[130px] text-left" dir="ltr">
+                    <span
+                      className="text-[14px] font-bold text-[#2b1a10] truncate max-w-[130px] text-left"
+                      dir="ltr"
+                    >
                       {tempCityName}
                     </span>
                     <ChevronLeft size={20} className="text-[#2b1a10]" />

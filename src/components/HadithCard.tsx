@@ -1,19 +1,21 @@
-import React, { useState } from 'react';
-import { BookOpenText, Sparkles, Lightbulb, ChevronDown } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import React, { useState } from "react";
+import { BookOpenText, Sparkles, Lightbulb, ChevronDown } from "lucide-react";
+import { motion, AnimatePresence } from "motion/react";
 
 // Assuming we have this exported from the data file now
-import { HadithItem } from '../data/dailyHadithData';
+import { HadithItem } from "../data/dailyHadithData";
 
 interface HadithCardProps {
   todayHadith: HadithItem;
 }
 
 export const HadithCard = React.memo(({ todayHadith }: HadithCardProps) => {
-  const [expandedSection, setExpandedSection] = useState<'explanation' | 'benefits' | 'action' | null>(null);
+  const [expandedSection, setExpandedSection] = useState<
+    "explanation" | "benefits" | "action" | null
+  >(null);
 
-  const toggleSection = (section: 'explanation' | 'benefits' | 'action') => {
-    setExpandedSection(prev => (prev === section ? null : section));
+  const toggleSection = (section: "explanation" | "benefits" | "action") => {
+    setExpandedSection((prev) => (prev === section ? null : section));
   };
 
   return (
@@ -39,7 +41,9 @@ export const HadithCard = React.memo(({ todayHadith }: HadithCardProps) => {
           <div className="mt-3 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-[#b88a4f]"></span>
-              <p className="text-[10px] font-bold text-[#b88a4f]">{todayHadith.source}</p>
+              <p className="text-[10px] font-bold text-[#b88a4f]">
+                {todayHadith.source}
+              </p>
             </div>
           </div>
 
@@ -48,25 +52,32 @@ export const HadithCard = React.memo(({ todayHadith }: HadithCardProps) => {
             {/* Explanation Button */}
             <div className="overflow-hidden rounded-xl border border-[#e6dccf]/60 bg-white/40">
               <button
-                onClick={() => toggleSection('explanation')}
+                onClick={() => toggleSection("explanation")}
                 className="flex w-full items-center justify-between px-3 py-2.5 text-right transition-colors hover:bg-white/50"
               >
                 <div className="flex items-center gap-2">
-                  <BookOpenText className="h-4 w-4 text-[#b88a4f]" strokeWidth={2.5} />
-                  <span className="text-[12px] font-bold text-[#2b1a10]">شرح الحديث</span>
+                  <BookOpenText
+                    className="h-4 w-4 text-[#b88a4f]"
+                    strokeWidth={2.5}
+                  />
+                  <span className="text-[12px] font-bold text-[#2b1a10]">
+                    شرح الحديث
+                  </span>
                 </div>
                 <motion.div
-                  animate={{ rotate: expandedSection === 'explanation' ? 180 : 0 }}
+                  animate={{
+                    rotate: expandedSection === "explanation" ? 180 : 0,
+                  }}
                   transition={{ duration: 0.2 }}
                 >
                   <ChevronDown className="h-4 w-4 text-[#7f6a55]" />
                 </motion.div>
               </button>
               <AnimatePresence initial={false}>
-                {expandedSection === 'explanation' && (
+                {expandedSection === "explanation" && (
                   <motion.div
                     initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
+                    animate={{ height: "auto", opacity: 1 }}
                     exit={{ height: 0, opacity: 0 }}
                     transition={{ duration: 0.2, ease: "easeInOut" }}
                   >
@@ -86,32 +97,40 @@ export const HadithCard = React.memo(({ todayHadith }: HadithCardProps) => {
             {/* Benefits Button */}
             <div className="overflow-hidden rounded-xl border border-[#e6dccf]/60 bg-white/40">
               <button
-                onClick={() => toggleSection('benefits')}
+                onClick={() => toggleSection("benefits")}
                 className="flex w-full items-center justify-between px-3 py-2.5 text-right transition-colors hover:bg-white/50"
               >
                 <div className="flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-[#b88a4f]" strokeWidth={2.5} />
-                  <span className="text-[12px] font-bold text-[#2b1a10]">فوائد مستنبطة</span>
+                  <Sparkles
+                    className="h-4 w-4 text-[#b88a4f]"
+                    strokeWidth={2.5}
+                  />
+                  <span className="text-[12px] font-bold text-[#2b1a10]">
+                    فوائد مستنبطة
+                  </span>
                 </div>
                 <motion.div
-                  animate={{ rotate: expandedSection === 'benefits' ? 180 : 0 }}
+                  animate={{ rotate: expandedSection === "benefits" ? 180 : 0 }}
                   transition={{ duration: 0.2 }}
                 >
                   <ChevronDown className="h-4 w-4 text-[#7f6a55]" />
                 </motion.div>
               </button>
               <AnimatePresence initial={false}>
-                {expandedSection === 'benefits' && (
+                {expandedSection === "benefits" && (
                   <motion.div
                     initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
+                    animate={{ height: "auto", opacity: 1 }}
                     exit={{ height: 0, opacity: 0 }}
                     transition={{ duration: 0.2, ease: "easeInOut" }}
                   >
                     <div className="px-3 pb-3 pt-1 border-t border-[#e6dccf]/30">
                       <ul className="list-disc pr-4 space-y-1">
                         {todayHadith.benefits.map((benefit, index) => (
-                          <li key={index} className="text-[12px] leading-relaxed text-[#4a3b32]">
+                          <li
+                            key={index}
+                            className="text-[12px] leading-relaxed text-[#4a3b32]"
+                          >
                             {benefit}
                           </li>
                         ))}
@@ -125,25 +144,30 @@ export const HadithCard = React.memo(({ todayHadith }: HadithCardProps) => {
             {/* Practical Action Button */}
             <div className="overflow-hidden rounded-xl border border-[#e6dccf]/60 bg-white/40">
               <button
-                onClick={() => toggleSection('action')}
+                onClick={() => toggleSection("action")}
                 className="flex w-full items-center justify-between px-3 py-2.5 text-right transition-colors hover:bg-white/50"
               >
                 <div className="flex items-center gap-2">
-                  <Lightbulb className="h-4 w-4 text-[#deab65]" strokeWidth={2.5} />
-                  <span className="text-[12px] font-bold text-[#2b1a10]">كيف تعمل به اليوم؟</span>
+                  <Lightbulb
+                    className="h-4 w-4 text-[#deab65]"
+                    strokeWidth={2.5}
+                  />
+                  <span className="text-[12px] font-bold text-[#2b1a10]">
+                    كيف تعمل به اليوم؟
+                  </span>
                 </div>
                 <motion.div
-                  animate={{ rotate: expandedSection === 'action' ? 180 : 0 }}
+                  animate={{ rotate: expandedSection === "action" ? 180 : 0 }}
                   transition={{ duration: 0.2 }}
                 >
                   <ChevronDown className="h-4 w-4 text-[#7f6a55]" />
                 </motion.div>
               </button>
               <AnimatePresence initial={false}>
-                {expandedSection === 'action' && (
+                {expandedSection === "action" && (
                   <motion.div
                     initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
+                    animate={{ height: "auto", opacity: 1 }}
                     exit={{ height: 0, opacity: 0 }}
                     transition={{ duration: 0.2, ease: "easeInOut" }}
                   >
@@ -151,7 +175,9 @@ export const HadithCard = React.memo(({ todayHadith }: HadithCardProps) => {
                       <ul className="space-y-2">
                         {todayHadith.practicalAction.map((action, index) => (
                           <li key={index} className="flex gap-2">
-                            <span className="text-[#deab65] mt-0.5 shrink-0">✦</span>
+                            <span className="text-[#deab65] mt-0.5 shrink-0">
+                              ✦
+                            </span>
                             <span className="text-[12px] leading-relaxed text-[#4a3b32]">
                               {action}
                             </span>
@@ -165,7 +191,6 @@ export const HadithCard = React.memo(({ todayHadith }: HadithCardProps) => {
             </div>
           </div>
         </div>
-
       </div>
     </div>
   );

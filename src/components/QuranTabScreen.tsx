@@ -12,29 +12,35 @@ import QuranAudioPlayerScreen from "./QuranAudioPlayerScreen";
 import QuranReaderScreen from "./QuranReaderScreen";
 import QuranReadingGatewayScreen from "./QuranReadingGatewayScreen";
 import QuranDownloadScreen from "./QuranDownloadScreen";
-import { QuranOfflineService } from "@/services/QuranOfflineService";
-import { RadioMediaService } from "@/services/RadioMediaService";
-import { QuranMediaService } from "@/services/QuranMediaService";
+
 
 interface Props {
   onBack?: () => void;
   onHideNavChange?: (hide: boolean) => void;
 }
 
-const QuranTabScreen = React.memo(function QuranTabScreen({ onBack, onHideNavChange }: Props) {
+const QuranTabScreen = React.memo(function QuranTabScreen({
+  onBack,
+  onHideNavChange,
+}: Props) {
   // Master Mode: "listening" (audio, broadcast, reciters) or "reading" (gate layout)
-  const [quranMode, setQuranMode] = useState<"listening" | "reading">("listening");
+  const [quranMode, setQuranMode] = useState<"listening" | "reading">(
+    "listening",
+  );
 
   // Navigation stack: "reciters" | "surahs" | "player"
-  const [currentScreen, setCurrentScreen] = useState<"reciters" | "surahs">("reciters");
-  
+  const [currentScreen, setCurrentScreen] = useState<"reciters" | "surahs">(
+    "reciters",
+  );
+
   // Selection states
   const [selectedReciter, setSelectedReciter] = useState<Reciter | null>(null);
   const [selectedMoshaf, setSelectedMoshaf] = useState<Moshaf | null>(null);
 
   // Radio states
-  const [currentPlayingRadio, setCurrentPlayingRadio] = useState<RadioStation | null>(null);
-  
+  const [currentPlayingRadio, setCurrentPlayingRadio] =
+    useState<RadioStation | null>(null);
+
   // Audio Player Engine States
   const [playingSurahId, setPlayingSurahId] = useState<number | null>(null);
   const [playlist, setPlaylist] = useState<number[]>([]);
@@ -47,18 +53,22 @@ const QuranTabScreen = React.memo(function QuranTabScreen({ onBack, onHideNavCha
   const [repeatMode, setRepeatMode] = useState<"none" | "one" | "all">("none");
 
   // Sleep Timer state
-  const [timerMinutesRemaining, setTimerMinutesRemaining] = useState<number | null>(null);
+  const [timerMinutesRemaining, setTimerMinutesRemaining] = useState<
+    number | null
+  >(null);
 
   // Interactive Reading Screen State
   const [readingSurahId, setReadingSurahId] = useState<number | null>(null);
-  const [readingInitialPage, setReadingInitialPage] = useState<number | undefined>(undefined);
-  
-  const [isQuranDownloaded, setIsQuranDownloaded] = useState<boolean | null>(null);
+  const [readingInitialPage, setReadingInitialPage] = useState<
+    number | undefined
+  >(undefined);
+
+  const [isQuranDownloaded, setIsQuranDownloaded] = useState<boolean | null>(
+    null,
+  );
 
   useEffect(() => {
-    QuranOfflineService.isDownloaded().then(downloaded => {
-      setIsQuranDownloaded(downloaded);
-    });
+    setIsQuranDownloaded(true); // Mock for UI Template
   }, []);
 
   const handleReadSurah = useCallback((surahId: number, page?: number) => {
@@ -132,18 +142,20 @@ const QuranTabScreen = React.memo(function QuranTabScreen({ onBack, onHideNavCha
     if (!audioRef.current) return;
     const promise = audioRef.current.play();
     playPromiseRef.current = promise;
-    promise.then(() => {
-      if (playPromiseRef.current === promise) {
-        playPromiseRef.current = null;
-      }
-    }).catch((err) => {
-      if (playPromiseRef.current === promise) {
-        playPromiseRef.current = null;
-      }
-      if (err.name !== "AbortError") {
-        console.error("Audio playback failed:", err);
-      }
-    });
+    promise
+      .then(() => {
+        if (playPromiseRef.current === promise) {
+          playPromiseRef.current = null;
+        }
+      })
+      .catch((err) => {
+        if (playPromiseRef.current === promise) {
+          playPromiseRef.current = null;
+        }
+        if (err.name !== "AbortError") {
+          console.error("Audio playback failed:", err);
+        }
+      });
   }, []);
 
   const safePause = useCallback(() => {
@@ -154,85 +166,104 @@ const QuranTabScreen = React.memo(function QuranTabScreen({ onBack, onHideNavCha
     }
     if (playPromiseRef.current) {
       const currentPromise = playPromiseRef.current;
-      currentPromise.then(() => {
-        if (audioRef.current) {
-          audioRef.current.pause();
-        }
-      }).catch(() => {});
+      currentPromise
+        .then(() => {
+          if (audioRef.current) {
+            audioRef.current.pause();
+          }
+        })
+        .catch(() => {});
     } else {
       audioRef.current.pause();
     }
   }, []);
 
   // Play a specific surah
-  const playSurah = useCallback((surahId: number, allSurahs: number[]) => {
-    const { selectedReciter: reciter, selectedMoshaf: moshaf, playbackRate: currentRate } = stateRef.current;
-    if (!reciter || !moshaf) return;
+  const playSurah = useCallback(
+    (surahId: number, allSurahs: number[]) => {
+      const {
+        selectedReciter: reciter,
+        selectedMoshaf: moshaf,
+        playbackRate: currentRate,
+      } = stateRef.current;
+      if (!reciter || !moshaf) return;
 
-    if (playTimeoutRef.current) {
-      clearTimeout(playTimeoutRef.current);
-    }
-
-    // Stop any active radio
-    setCurrentPlayingRadio(null);
-
-    // IMMEDIATE STATE UPDATE FOR FAST TRANSITION
-    setPlayingSurahId(surahId);
-    setPlaylist(allSurahs);
-    setIsPlayerOpen(true);
-    setIsPlaying(true);
-
-    const audioUrl = `${moshaf.server}${surahId.toString().padStart(3, "0")}.mp3`;
-
-    // Defer audio loading slightly to guarantee a 60fps immediate screen transition
-    playTimeoutRef.current = setTimeout(async () => {
-      if (audioRef.current) {
-        try {
-          const { getAudioUrl } = await import('@/utils/audioCache');
-          const finalUrl = await getAudioUrl(audioUrl);
-          
-          if (currentBlobUrl.current && currentBlobUrl.current.startsWith('blob:')) {
-            URL.revokeObjectURL(currentBlobUrl.current);
-          }
-          currentBlobUrl.current = finalUrl;
-          
-          audioRef.current.src = finalUrl;
-          audioRef.current.playbackRate = currentRate;
-          safePlay();
-        } catch (err) {
-          console.error("Error loading audio URL:", err);
-          audioRef.current.src = audioUrl; // Fallback
-          audioRef.current.playbackRate = currentRate;
-          safePlay();
-        }
+      if (playTimeoutRef.current) {
+        clearTimeout(playTimeoutRef.current);
       }
-    }, 10);
-  }, [safePlay]);
+
+      // Stop any active radio
+      setCurrentPlayingRadio(null);
+
+      // IMMEDIATE STATE UPDATE FOR FAST TRANSITION
+      setPlayingSurahId(surahId);
+      setPlaylist(allSurahs);
+      setIsPlayerOpen(true);
+      setIsPlaying(true);
+
+      const audioUrl = `${moshaf.server}${surahId.toString().padStart(3, "0")}.mp3`;
+
+      // Defer audio loading slightly to guarantee a 60fps immediate screen transition
+      playTimeoutRef.current = setTimeout(async () => {
+        if (audioRef.current) {
+          try {
+            const { getAudioUrl } = await import("@/utils/audioCache");
+            const finalUrl = await getAudioUrl(audioUrl);
+
+            if (
+              currentBlobUrl.current &&
+              currentBlobUrl.current.startsWith("blob:")
+            ) {
+              URL.revokeObjectURL(currentBlobUrl.current);
+            }
+            currentBlobUrl.current = finalUrl;
+
+            audioRef.current.src = finalUrl;
+            audioRef.current.playbackRate = currentRate;
+            safePlay();
+          } catch (err) {
+            console.error("Error loading audio URL:", err);
+            audioRef.current.src = audioUrl; // Fallback
+            audioRef.current.playbackRate = currentRate;
+            safePlay();
+          }
+        }
+      }, 10);
+    },
+    [safePlay],
+  );
 
   // Play/Pause Live Radio
-  const playRadio = useCallback((radio: RadioStation) => {
-    if (!audioRef.current) return;
+  const playRadio = useCallback(
+    (radio: RadioStation) => {
+      if (!audioRef.current) return;
 
-    if (playTimeoutRef.current) {
-      clearTimeout(playTimeoutRef.current);
-    }
+      if (playTimeoutRef.current) {
+        clearTimeout(playTimeoutRef.current);
+      }
 
-    // Stop any active surah
-    setPlayingSurahId(null);
+      // Stop any active surah
+      setPlayingSurahId(null);
 
-    setCurrentPlayingRadio(radio);
-    setIsPlaying(true); // immediate feedback
+      setCurrentPlayingRadio(radio);
+      setIsPlaying(true); // immediate feedback
 
-    audioRef.current.src = radio.url;
-    safePlay();
-  }, [safePlay]);
+      audioRef.current.src = radio.url;
+      safePlay();
+    },
+    [safePlay],
+  );
 
   const pauseRadio = useCallback(() => {
     safePause();
   }, [safePause]);
 
   const handleTogglePlay = useCallback(() => {
-    const { currentPlayingRadio, playingSurahId, isPlaying: currentIsPlaying } = stateRef.current;
+    const {
+      currentPlayingRadio,
+      playingSurahId,
+      isPlaying: currentIsPlaying,
+    } = stateRef.current;
     if (!audioRef.current) return;
 
     if (currentPlayingRadio !== null) {
@@ -261,7 +292,11 @@ const QuranTabScreen = React.memo(function QuranTabScreen({ onBack, onHideNavCha
   }, [safePlay, safePause]);
 
   const handleNext = useCallback(() => {
-    const { playlist: currentPlaylist, playingSurahId: currentPlayingId, repeatMode: currentRepeat } = stateRef.current;
+    const {
+      playlist: currentPlaylist,
+      playingSurahId: currentPlayingId,
+      repeatMode: currentRepeat,
+    } = stateRef.current;
     if (currentPlaylist.length === 0 || currentPlayingId === null) return;
     const currentIndex = currentPlaylist.indexOf(currentPlayingId);
     if (currentIndex === -1) return;
@@ -274,7 +309,8 @@ const QuranTabScreen = React.memo(function QuranTabScreen({ onBack, onHideNavCha
   }, [playSurah]);
 
   const handlePrev = useCallback(() => {
-    const { playlist: currentPlaylist, playingSurahId: currentPlayingId } = stateRef.current;
+    const { playlist: currentPlaylist, playingSurahId: currentPlayingId } =
+      stateRef.current;
     if (currentPlaylist.length === 0 || currentPlayingId === null) return;
     const currentIndex = currentPlaylist.indexOf(currentPlayingId);
     if (currentIndex === -1) return;
@@ -330,7 +366,7 @@ const QuranTabScreen = React.memo(function QuranTabScreen({ onBack, onHideNavCha
       audio.removeEventListener("timeupdate", handleTimeUpdate);
       audio.removeEventListener("loadedmetadata", handleLoadedMetadata);
       audio.removeEventListener("ended", handleEnded);
-      
+
       if (currentBlobUrl.current) {
         URL.revokeObjectURL(currentBlobUrl.current);
       }
@@ -384,45 +420,21 @@ const QuranTabScreen = React.memo(function QuranTabScreen({ onBack, onHideNavCha
     const audio = audioRef.current;
 
     const syncMediaSession = async () => {
-      if (currentPlayingRadio !== null) {
-        // Radio is playing
-        const logoUrl = currentPlayingRadio.logoType === "sba" 
-          ? "/images/sba_radio_artwork.jpg" 
-          : "/images/cairo_radio_artwork.jpg";
-
-        await RadioMediaService.init(
-          audio,
-          currentPlayingRadio.name,
-          currentPlayingRadio.subtitle || "البث المباشر",
-          logoUrl,
-          handleTogglePlay,
-          handleTogglePlay
-        );
-        await RadioMediaService.updatePlaybackState(isPlaying ? "playing" : "paused");
-      } else if (playingSurahId !== null && selectedReciter !== null) {
-        // Surah is playing
-        const surahName = surahNames[playingSurahId] || `سورة ${playingSurahId}`;
-        await QuranMediaService.init(
-          audio,
-          selectedReciter.name,
-          surahName,
-          handleTogglePlay,
-          handleTogglePlay,
-          handleNext,
-          handlePrev
-        );
-        await QuranMediaService.updatePlaybackState(isPlaying ? "playing" : "paused");
-      } else {
-        // Nothing is playing, update states
-        await RadioMediaService.updatePlaybackState("none");
-        await QuranMediaService.updatePlaybackState("none");
-      }
+      // Mock Media Session sync
     };
 
     syncMediaSession().catch((err) => {
       console.warn("Failed to sync media session services:", err);
     });
-  }, [playingSurahId, selectedReciter, currentPlayingRadio, isPlaying, handleTogglePlay, handleNext, handlePrev]);
+  }, [
+    playingSurahId,
+    selectedReciter,
+    currentPlayingRadio,
+    isPlaying,
+    handleTogglePlay,
+    handleNext,
+    handlePrev,
+  ]);
 
   // Handle sleep timer countdown
   useEffect(() => {
@@ -445,7 +457,6 @@ const QuranTabScreen = React.memo(function QuranTabScreen({ onBack, onHideNavCha
 
     return () => clearInterval(timer);
   }, [timerMinutesRemaining, isPlaying]);
-
 
   const handleSeek = (time: number) => {
     if (audioRef.current) {
@@ -479,7 +490,11 @@ const QuranTabScreen = React.memo(function QuranTabScreen({ onBack, onHideNavCha
       <div className="w-full flex-1 flex flex-col">
         {quranMode === "listening" ? (
           <>
-            <div className={currentScreen === "reciters" ? "block w-full" : "hidden"}>
+            <div
+              className={
+                currentScreen === "reciters" ? "block w-full" : "hidden"
+              }
+            >
               <QuranRecitersScreen
                 onSelectReciter={handleSelectReciter}
                 playingSurahId={playingSurahId}
@@ -497,7 +512,9 @@ const QuranTabScreen = React.memo(function QuranTabScreen({ onBack, onHideNavCha
               />
             </div>
 
-            <div className={currentScreen === "surahs" ? "block w-full" : "hidden"}>
+            <div
+              className={currentScreen === "surahs" ? "block w-full" : "hidden"}
+            >
               {selectedReciter && selectedMoshaf && (
                 <QuranSurahsScreen
                   reciter={selectedReciter}
@@ -514,7 +531,7 @@ const QuranTabScreen = React.memo(function QuranTabScreen({ onBack, onHideNavCha
           </>
         ) : isQuranDownloaded === null ? (
           <div className="w-full h-[80vh] flex items-center justify-center">
-             <div className="w-8 h-8 rounded-full border-2 border-t-transparent animate-spin border-[#b88a4f]"></div>
+            <div className="w-8 h-8 rounded-full border-2 border-t-transparent animate-spin border-[#b88a4f]"></div>
           </div>
         ) : isQuranDownloaded === false ? (
           <QuranDownloadScreen
@@ -531,48 +548,54 @@ const QuranTabScreen = React.memo(function QuranTabScreen({ onBack, onHideNavCha
 
       {/* Full screen audio player overlay (slides up immediately on top) */}
       <AnimatePresence>
-        {isPlayerOpen && playingSurahId !== null && selectedReciter && selectedMoshaf && (
-          <motion.div
-            key="player-screen"
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.95 }}
-            transition={{ type: "spring", damping: 26, stiffness: 280 }}
-            className="fixed inset-0 z-50 bg-[#ece7de] overflow-hidden"
-          >
-            <QuranAudioPlayerScreen
-              audioRef={audioRef}
-              reciter={selectedReciter}
-              moshaf={selectedMoshaf}
-              surahId={playingSurahId}
-              onClose={handleClosePlayer}
-              isPlaying={isPlaying}
-              onTogglePlay={handleTogglePlay}
-              onPrev={handlePrev}
-              onNext={handleNext}
-              currentTime={currentTime}
-              duration={duration}
-              onSeek={handleSeek}
-              volume={volume}
-              onVolumeChange={setVolume}
-              playbackRate={playbackRate}
-              onPlaybackRateChange={setPlaybackRate}
-              timerMinutesRemaining={timerMinutesRemaining}
-              onSetTimer={setTimerMinutesRemaining}
-              repeatMode={repeatMode}
-              onSetRepeatMode={setRepeatMode}
-              onOpenReader={() => {
-                setReadingSurahId(playingSurahId);
-                setIsPlayerOpen(false);
-              }}
-            />
-          </motion.div>
-        )}
+        {isPlayerOpen &&
+          playingSurahId !== null &&
+          selectedReciter &&
+          selectedMoshaf && (
+            <motion.div
+              key="player-screen"
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              transition={{ type: "spring", damping: 26, stiffness: 280 }}
+              className="fixed inset-0 z-50 bg-[#ece7de] overflow-hidden"
+            >
+              <QuranAudioPlayerScreen
+                audioRef={audioRef}
+                reciter={selectedReciter}
+                moshaf={selectedMoshaf}
+                surahId={playingSurahId}
+                onClose={handleClosePlayer}
+                isPlaying={isPlaying}
+                onTogglePlay={handleTogglePlay}
+                onPrev={handlePrev}
+                onNext={handleNext}
+                currentTime={currentTime}
+                duration={duration}
+                onSeek={handleSeek}
+                volume={volume}
+                onVolumeChange={setVolume}
+                playbackRate={playbackRate}
+                onPlaybackRateChange={setPlaybackRate}
+                timerMinutesRemaining={timerMinutesRemaining}
+                onSetTimer={setTimerMinutesRemaining}
+                repeatMode={repeatMode}
+                onSetRepeatMode={setRepeatMode}
+                onOpenReader={() => {
+                  setReadingSurahId(playingSurahId);
+                  setIsPlayerOpen(false);
+                }}
+              />
+            </motion.div>
+          )}
       </AnimatePresence>
 
       {/* Persistent floating Mini Player above bottom bar */}
       <AnimatePresence>
-        {((playingSurahId !== null && !isPlayerOpen && selectedReciter && selectedMoshaf) || 
+        {((playingSurahId !== null &&
+          !isPlayerOpen &&
+          selectedReciter &&
+          selectedMoshaf) ||
           (currentPlayingRadio !== null && !isPlayerOpen)) && (
           <motion.div
             initial={{ y: 80, opacity: 0, scale: 0.9 }}
@@ -582,16 +605,21 @@ const QuranTabScreen = React.memo(function QuranTabScreen({ onBack, onHideNavCha
             className="fixed bottom-[94px] inset-x-6 z-40 flex items-center justify-center pointer-events-none"
             dir="rtl"
           >
-            <div 
+            <div
               onClick={() => {
                 if (playingSurahId !== null) {
                   setIsPlayerOpen(true);
                 } else if (currentPlayingRadio !== null) {
                   setCurrentScreen("reciters");
                   setTimeout(() => {
-                    const element = document.getElementById("live-broadcast-section");
+                    const element = document.getElementById(
+                      "live-broadcast-section",
+                    );
                     if (element) {
-                      element.scrollIntoView({ behavior: "smooth", block: "center" });
+                      element.scrollIntoView({
+                        behavior: "smooth",
+                        block: "center",
+                      });
                     }
                   }, 120);
                 }
@@ -601,43 +629,62 @@ const QuranTabScreen = React.memo(function QuranTabScreen({ onBack, onHideNavCha
               {/* Right Side: Circular Avatar Artwork & Audio texts */}
               <div className="flex items-center gap-2.5 flex-1 min-w-0">
                 {currentPlayingRadio !== null ? (
-                  <div className={`relative w-[42px] h-[42px] rounded-full text-white flex items-center justify-center text-[12.5px] font-bold shrink-0 shadow-[0_4px_10px_rgba(0,0,0,0.12)] ring-2 ring-[#fdfcfb] overflow-hidden ${
-                    currentPlayingRadio.logoType === "sba"
-                      ? "bg-gradient-to-br from-[#e0b06b] via-[#c49a62] to-[#a37c48]"
-                      : "bg-gradient-to-br from-[#136a64] via-[#0f5752] to-[#0a3b38]"
-                  }`}>
+                  <div
+                    className={`relative w-[42px] h-[42px] rounded-full text-white flex items-center justify-center text-[12.5px] font-bold shrink-0 shadow-[0_4px_10px_rgba(0,0,0,0.12)] ring-2 ring-[#fdfcfb] overflow-hidden ${
+                      currentPlayingRadio.logoType === "sba"
+                        ? "bg-gradient-to-br from-[#e0b06b] via-[#c49a62] to-[#a37c48]"
+                        : "bg-gradient-to-br from-[#136a64] via-[#0f5752] to-[#0a3b38]"
+                    }`}
+                  >
                     <div className="absolute inset-0 bg-gradient-to-b from-white/25 to-transparent opacity-60 rounded-full"></div>
-                    <span className="relative z-10 drop-shadow-sm">{currentPlayingRadio.logoType === "sba" ? "بث" : "مباشر"}</span>
+                    <span className="relative z-10 drop-shadow-sm">
+                      {currentPlayingRadio.logoType === "sba" ? "بث" : "مباشر"}
+                    </span>
                   </div>
                 ) : (
                   /* Circular Artwork thumbnail */
                   <div className="relative w-[42px] h-[42px] rounded-full text-white flex items-center justify-center text-[16px] font-bold shrink-0 shadow-[0_4px_10px_rgba(0,0,0,0.12)] ring-2 ring-[#fdfcfb] overflow-hidden bg-gradient-to-br from-[#e0b06b] via-[#c49a62] to-[#a37c48]">
                     <div className="absolute inset-0 bg-gradient-to-b from-white/25 to-transparent opacity-60 rounded-full"></div>
-                    <span className="relative z-10 drop-shadow-sm">{selectedReciter.name.trim().charAt(0)}</span>
+                    <span className="relative z-10 drop-shadow-sm">
+                      {selectedReciter.name.trim().charAt(0)}
+                    </span>
                   </div>
                 )}
 
                 {/* Surah Name & Reciter Subtitle */}
                 <div className="text-right flex flex-col justify-center pb-[1px] overflow-hidden flex-1 max-w-[200px] xs:max-w-[220px] sm:max-w-[250px]">
                   <h4 className="text-[14px] font-bold text-[#2b1a10] leading-tight font-sans mb-[1px] truncate w-full">
-                    {currentPlayingRadio !== null 
-                      ? currentPlayingRadio.name 
-                      : (surahNames[playingSurahId!] || `سورة ${playingSurahId}`)}
+                    {currentPlayingRadio !== null
+                      ? currentPlayingRadio.name
+                      : surahNames[playingSurahId!] || `سورة ${playingSurahId}`}
                   </h4>
                   <p className="text-[11.5px] text-[#8c7a65] font-bold leading-none font-sans truncate w-full">
-                    {currentPlayingRadio !== null ? "بث مباشر" : selectedReciter.name}
+                    {currentPlayingRadio !== null
+                      ? "بث مباشر"
+                      : selectedReciter.name}
                   </p>
                 </div>
               </div>
 
               {/* Left Side: Playback Control & Close Button */}
-              <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+              <div
+                className="flex items-center gap-1.5"
+                onClick={(e) => e.stopPropagation()}
+              >
                 {/* Micro play pause */}
                 <button
                   onClick={handleTogglePlay}
                   className="w-[38px] h-[38px] flex items-center justify-center bg-[#b88a4f]/15 hover:bg-[#b88a4f]/25 active:scale-95 transition-all rounded-full text-[#b88a4f]"
                 >
-                  {isPlaying ? <Pause size={17} fill="currentColor" /> : <Play size={17} className="translate-x-[1px]" fill="currentColor" />}
+                  {isPlaying ? (
+                    <Pause size={17} fill="currentColor" />
+                  ) : (
+                    <Play
+                      size={17}
+                      className="translate-x-[1px]"
+                      fill="currentColor"
+                    />
+                  )}
                 </button>
 
                 {/* Close player completely */}
@@ -683,7 +730,10 @@ const QuranTabScreen = React.memo(function QuranTabScreen({ onBack, onHideNavCha
                   // Generate Surah list for playing
                   const { selectedMoshaf: moshaf } = stateRef.current;
                   if (moshaf) {
-                    const surahList = moshaf.surah_list.split(",").map(Number).filter((id) => !isNaN(id) && id > 0);
+                    const surahList = moshaf.surah_list
+                      .split(",")
+                      .map(Number)
+                      .filter((id) => !isNaN(id) && id > 0);
                     playSurah(id, surahList);
                   }
                 }

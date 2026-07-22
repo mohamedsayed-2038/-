@@ -1,14 +1,20 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from 'react-leaflet';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
-import { Search, ChevronRight, MapPin } from 'lucide-react';
+import { useState, useEffect, useRef, useCallback } from "react";
+import { motion, AnimatePresence } from "motion/react";
+import {
+  MapContainer,
+  TileLayer,
+  Marker,
+  useMapEvents,
+  useMap,
+} from "react-leaflet";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
+import { Search, ChevronRight, MapPin } from "lucide-react";
 
 // Fix leaflet default icon issue
-import iconRetinaUrl from 'leaflet/dist/images/marker-icon-2x.png';
-import iconUrl from 'leaflet/dist/images/marker-icon.png';
-import shadowUrl from 'leaflet/dist/images/marker-shadow.png';
+import iconRetinaUrl from "leaflet/dist/images/marker-icon-2x.png";
+import iconUrl from "leaflet/dist/images/marker-icon.png";
+import shadowUrl from "leaflet/dist/images/marker-shadow.png";
 
 L.Icon.Default.mergeOptions({
   iconRetinaUrl,
@@ -17,7 +23,8 @@ L.Icon.Default.mergeOptions({
 });
 
 const customMarkerIcon = new L.Icon({
-  iconUrl: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iIzJiMWExMCIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMSAxMGMwIDctOSAxMy05IDEzcy05LTYtOS0xM2E5IDkgMCAwIDEgMTggMHoiPjwvcGF0aD48Y2lyY2xlIGN4PSIxMiIgY3k9IjEwIiByPSIzIiBmaWxsPSJ3aGl0ZSIvPjwvc3ZnPg==',
+  iconUrl:
+    "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iIzJiMWExMCIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMSAxMGMwIDctOSAxMy05IDEzcy05LTYtOS0xM2E5IDkgMCAwIDEgMTggMHoiPjwvcGF0aD48Y2lyY2xlIGN4PSIxMiIgY3k9IjEwIiByPSIzIiBmaWxsPSJ3aGl0ZSIvPjwvc3ZnPg==",
   iconSize: [36, 36],
   iconAnchor: [18, 36],
   popupAnchor: [0, -36],
@@ -38,7 +45,11 @@ type SearchResult = {
 };
 
 // Component to handle map clicks and moving the map
-function MapEvents({ onLocationSelect }: { onLocationSelect: (lat: number, lon: number) => void }) {
+function MapEvents({
+  onLocationSelect,
+}: {
+  onLocationSelect: (lat: number, lon: number) => void;
+}) {
   useMapEvents({
     click(e) {
       onLocationSelect(e.latlng.lat, e.latlng.lng);
@@ -56,30 +67,45 @@ function MapController({ center }: { center: [number, number] }) {
   return null;
 }
 
-export default function MapLocationPicker({ initialLat, initialLon, onSelect, onClose }: Props) {
-  const [position, setPosition] = useState<[number, number]>([initialLat, initialLon]);
-  const [searchQuery, setSearchQuery] = useState('');
+export default function MapLocationPicker({
+  initialLat,
+  initialLon,
+  onSelect,
+  onClose,
+}: Props) {
+  const [position, setPosition] = useState<[number, number]>([
+    initialLat,
+    initialLon,
+  ]);
+  const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
-  const [locationName, setLocationName] = useState('جاري التحديد...');
+  const [locationName, setLocationName] = useState("جاري التحديد...");
 
   const searchTimeoutRef = useRef<NodeJS.Timeout>();
 
   const reverseGeocode = useCallback(async (lat: number, lon: number) => {
     try {
-      const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&accept-language=ar`);
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&accept-language=ar`,
+      );
       const data = await res.json();
       if (data && data.address) {
-        const city = data.address.city || data.address.town || data.address.village || data.address.state || 'موقع غير معروف';
-        const country = data.address.country || '';
+        const city =
+          data.address.city ||
+          data.address.town ||
+          data.address.village ||
+          data.address.state ||
+          "موقع غير معروف";
+        const country = data.address.country || "";
         setLocationName(`${city}، ${country}`);
       } else {
-        setLocationName('موقع غير معروف');
+        setLocationName("موقع غير معروف");
       }
     } catch (e) {
       console.warn(e);
-      setLocationName('موقع غير معروف');
+      setLocationName("موقع غير معروف");
     }
   }, []);
 
@@ -108,26 +134,30 @@ export default function MapLocationPicker({ initialLat, initialLon, onSelect, on
     searchTimeoutRef.current = setTimeout(async () => {
       try {
         const [osmRes, arcgisRes] = await Promise.allSettled([
-          fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&addressdetails=1&limit=5&accept-language=ar`),
-          fetch(`https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?f=json&singleLine=${encodeURIComponent(query)}&maxLocations=5`)
+          fetch(
+            `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&addressdetails=1&limit=5&accept-language=ar`,
+          ),
+          fetch(
+            `https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?f=json&singleLine=${encodeURIComponent(query)}&maxLocations=5`,
+          ),
         ]);
 
         let combinedResults: SearchResult[] = [];
 
-        if (osmRes.status === 'fulfilled') {
+        if (osmRes.status === "fulfilled") {
           try {
             const osmData = await osmRes.value.json();
             const mappedOsm = osmData.map((item: any) => ({
               display_name: item.display_name,
               lat: item.lat,
               lon: item.lon,
-              name: item.name || item.display_name.split(',')[0]
+              name: item.name || item.display_name.split(",")[0],
             }));
             combinedResults = [...combinedResults, ...mappedOsm];
-          } catch(e) {}
+          } catch (e) {}
         }
 
-        if (arcgisRes.status === 'fulfilled') {
+        if (arcgisRes.status === "fulfilled") {
           try {
             const arcgisData = await arcgisRes.value.json();
             if (arcgisData.candidates) {
@@ -135,14 +165,18 @@ export default function MapLocationPicker({ initialLat, initialLon, onSelect, on
                 display_name: item.address,
                 lat: item.location.y.toString(),
                 lon: item.location.x.toString(),
-                name: item.address.split(',')[0]
+                name: item.address.split(",")[0],
               }));
-              
+
               // Add ArcGIS results if they are not too close to OSM results (to prevent exact duplicates)
               mappedArcgis.forEach((arc: any) => {
-                const isDuplicate = combinedResults.some(osm => {
-                  const latDiff = Math.abs(parseFloat(osm.lat) - parseFloat(arc.lat));
-                  const lonDiff = Math.abs(parseFloat(osm.lon) - parseFloat(arc.lon));
+                const isDuplicate = combinedResults.some((osm) => {
+                  const latDiff = Math.abs(
+                    parseFloat(osm.lat) - parseFloat(arc.lat),
+                  );
+                  const lonDiff = Math.abs(
+                    parseFloat(osm.lon) - parseFloat(arc.lon),
+                  );
                   return latDiff < 0.01 && lonDiff < 0.01;
                 });
                 if (!isDuplicate) {
@@ -150,7 +184,7 @@ export default function MapLocationPicker({ initialLat, initialLon, onSelect, on
                 }
               });
             }
-          } catch(e) {}
+          } catch (e) {}
         }
 
         setSearchResults(combinedResults);
@@ -170,9 +204,9 @@ export default function MapLocationPicker({ initialLat, initialLon, onSelect, on
     const lat = parseFloat(result.lat);
     const lon = parseFloat(result.lon);
     setPosition([lat, lon]);
-    setLocationName(result.name || result.display_name.split(',')[0]);
+    setLocationName(result.name || result.display_name.split(",")[0]);
     setSearchResults([]);
-    setSearchQuery('');
+    setSearchQuery("");
   };
 
   const handleConfirm = () => {
@@ -189,7 +223,6 @@ export default function MapLocationPicker({ initialLat, initialLon, onSelect, on
         >
           <ChevronRight size={24} />
         </button>
-        
         <AnimatePresence>
           {hasSearched && searchResults.length === 0 && (
             <motion.div
@@ -198,11 +231,12 @@ export default function MapLocationPicker({ initialLat, initialLon, onSelect, on
               exit={{ opacity: 0, y: -20 }}
               className="bg-[#2b1a10]/95 backdrop-blur-sm text-white px-5 py-2.5 rounded-full shadow-lg pointer-events-auto mx-2 flex items-center justify-center"
             >
-              <span className="text-[14px] font-bold tracking-wide">لم يتم العثور على الموقع</span>
+              <span className="text-[14px] font-bold tracking-wide">
+                لم يتم العثور على الموقع
+              </span>
             </motion.div>
           )}
         </AnimatePresence>
-
         <div className="w-10 shrink-0" /> {/* Spacer for centering */}
       </div>
 
@@ -227,9 +261,11 @@ export default function MapLocationPicker({ initialLat, initialLon, onSelect, on
       {/* Bottom Panel */}
       <div className="relative z-[110] bg-[#ece7de] rounded-t-[40px] -mt-6 shadow-[0_-8px_30px_rgba(43,26,16,0.08)] px-6 pt-4 pb-8 flex flex-col gap-6 border-t border-[#e6dccf]">
         <div className="w-12 h-1.5 bg-[#c2b5a3] rounded-full mx-auto" />
-        
+
         <div className="text-center">
-          <h2 className="text-[22px] font-bold text-[#2b1a10]">اختيار المدينة</h2>
+          <h2 className="text-[22px] font-bold text-[#2b1a10]">
+            اختيار المدينة
+          </h2>
         </div>
 
         <div className="relative">
@@ -278,8 +314,8 @@ export default function MapLocationPicker({ initialLat, initialLon, onSelect, on
         </div>
 
         <div className="flex items-center justify-center gap-2 mb-2">
-           <MapPin size={16} className="text-[#b88a4f]" />
-           <p className="text-[15px] font-bold text-[#2b1a10]">{locationName}</p>
+          <MapPin size={16} className="text-[#b88a4f]" />
+          <p className="text-[15px] font-bold text-[#2b1a10]">{locationName}</p>
         </div>
 
         <button

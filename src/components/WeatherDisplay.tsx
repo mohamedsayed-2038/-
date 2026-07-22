@@ -1,11 +1,18 @@
-import { Sun, Moon, Cloud, CloudRain, CloudSnow, CloudLightning } from "lucide-react";
+import {
+  Sun,
+  Moon,
+  Cloud,
+  CloudRain,
+  CloudSnow,
+  CloudLightning,
+} from "lucide-react";
 import { WeatherData } from "@/types/app.types";
 
 export function WeatherDisplay({ weather }: { weather: WeatherData | null }) {
   if (!weather) return <div className="h-[22px]" />;
 
   const { temp, conditionCode, isDay } = weather;
-  
+
   let Icon = Sun;
   let conditionText = "مشمس";
 

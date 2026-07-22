@@ -1,9 +1,24 @@
-import React, { useState, useMemo, useEffect, useCallback, useDeferredValue } from "react";
+import React, {
+  useState,
+  useMemo,
+  useEffect,
+  useCallback,
+  useDeferredValue,
+} from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { asmaAlHusnaData, type AsmaName } from "@/data/asmaAlHusnaData";
-import { 
-  Search, X, Heart, ChevronLeft, ChevronRight, 
-  Sparkles, BookOpen, Quote, Info, Check, ArrowLeft 
+import {
+  Search,
+  X,
+  Heart,
+  ChevronLeft,
+  ChevronRight,
+  Sparkles,
+  BookOpen,
+  Quote,
+  Info,
+  Check,
+  ArrowLeft,
 } from "lucide-react";
 
 type Props = {
@@ -12,7 +27,15 @@ type Props = {
 
 function HomeIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="h-[17px] w-[17px]" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      viewBox="0 0 24 24"
+      className="h-[17px] w-[17px]"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
       <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
     </svg>
@@ -23,11 +46,11 @@ export default function AsmaAlHusnaScreen({ onClose }: Props) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedNameId, setSelectedNameId] = useState<number | null>(null);
   const [favorites, setFavorites] = useState<number[]>([]);
-  const [activeTab, setActiveTab] = useState<'main' | 'favorites'>('main');
-  
+  const [activeTab, setActiveTab] = useState<"main" | "favorites">("main");
+
   // Defer the active tab to prioritize the UI animation for tab switching
   const deferredTab = useDeferredValue(activeTab);
-  const filterFavoritesOnly = deferredTab === 'favorites';
+  const filterFavoritesOnly = deferredTab === "favorites";
 
   // Load favorites from localStorage
   useEffect(() => {
@@ -45,8 +68,8 @@ export default function AsmaAlHusnaScreen({ onClose }: Props) {
   const toggleFavorite = useCallback((id: number, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
     setFavorites((prev) => {
-      const updated = prev.includes(id) 
-        ? prev.filter((favId) => favId !== id) 
+      const updated = prev.includes(id)
+        ? prev.filter((favId) => favId !== id)
         : [...prev, id];
       try {
         localStorage.setItem("sakinah_asma_favorites", JSON.stringify(updated));
@@ -77,12 +100,16 @@ export default function AsmaAlHusnaScreen({ onClose }: Props) {
       // 2. Search Query Filter
       if (!searchQuery.trim()) return true;
       const cleanQuery = searchQuery.trim().toLowerCase();
-      
+
       const cleanArabic = item.name.replace(/[\u064B-\u0652]/g, ""); // Remove diacritics
-      const matchName = item.name.toLowerCase().includes(cleanQuery) || cleanArabic.includes(cleanQuery);
-      const matchTranslit = item.transliteration.toLowerCase().includes(cleanQuery);
+      const matchName =
+        item.name.toLowerCase().includes(cleanQuery) ||
+        cleanArabic.includes(cleanQuery);
+      const matchTranslit = item.transliteration
+        .toLowerCase()
+        .includes(cleanQuery);
       const matchTrans = item.translation.toLowerCase().includes(cleanQuery);
-      
+
       return matchName || matchTranslit || matchTrans;
     });
   }, [searchQuery, filterFavoritesOnly, favorites]);
@@ -105,7 +132,10 @@ export default function AsmaAlHusnaScreen({ onClose }: Props) {
   }, [selectedNameId]);
 
   return (
-    <div dir="rtl" className="fixed inset-0 z-50 bg-[#ece7de] overflow-hidden font-sans flex flex-col h-full">
+    <div
+      dir="rtl"
+      className="fixed inset-0 z-50 bg-[#ece7de] overflow-hidden font-sans flex flex-col h-full"
+    >
       {/* ── FLOATING HEADER ── */}
       <div className="fixed top-6 left-6 right-6 flex items-center justify-between z-40 pointer-events-none">
         {/* Right Side (First in RTL): Title Capsule */}
@@ -137,21 +167,27 @@ export default function AsmaAlHusnaScreen({ onClose }: Props) {
             <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-white to-transparent opacity-30" />
             <div className="absolute -left-12 -top-12 w-32 h-32 rounded-full bg-white/10 blur-xl pointer-events-none" />
             <div className="absolute -right-16 -bottom-16 w-44 h-44 rounded-full bg-black/5 blur-2xl pointer-events-none" />
-            
+
             <div className="relative z-10 flex flex-col items-center">
               <div className="flex items-center gap-3 mb-5">
                 <div className="h-[1px] w-8 bg-gradient-to-r from-transparent to-white/50" />
-                <span className="text-[11px] font-bold text-white tracking-widest uppercase shadow-sm">اسم اليوم المختار</span>
+                <span className="text-[11px] font-bold text-white tracking-widest uppercase shadow-sm">
+                  اسم اليوم المختار
+                </span>
                 <div className="h-[1px] w-8 bg-gradient-to-l from-transparent to-white/50" />
               </div>
 
-              <div 
+              <div
                 onClick={() => setSelectedNameId(nameOfTheDay.id)}
                 className="cursor-pointer group flex flex-col items-center w-full"
               >
-                <span className="text-[40px] font-display font-bold text-white mb-3 group-active:scale-95 transition-transform drop-shadow-[0_2px_12px_rgba(0,0,0,0.1)] leading-tight">{nameOfTheDay.name}</span>
-                <p className="text-[13.5px] font-medium text-white/90 leading-relaxed max-w-[90%] mb-5 text-center">{nameOfTheDay.meaning}</p>
-                
+                <span className="text-[40px] font-display font-bold text-white mb-3 group-active:scale-95 transition-transform drop-shadow-[0_2px_12px_rgba(0,0,0,0.1)] leading-tight">
+                  {nameOfTheDay.name}
+                </span>
+                <p className="text-[13.5px] font-medium text-white/90 leading-relaxed max-w-[90%] mb-5 text-center">
+                  {nameOfTheDay.meaning}
+                </p>
+
                 <div className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-white/15 border border-white/20 text-[12px] font-bold text-white group-hover:bg-white/25 transition-all shadow-sm">
                   <span>تأمل في معاني الاسم</span>
                   <ChevronLeft size={14} />
@@ -193,61 +229,69 @@ export default function AsmaAlHusnaScreen({ onClose }: Props) {
             <div className="w-16 h-16 rounded-full bg-[#f7f2ea] border border-[#e6dccf] flex items-center justify-center mx-auto text-[#7f6a55] mb-3">
               <Info size={24} />
             </div>
-            <h3 className="text-base font-bold text-[#2b1a10] mb-1">لا توجد نتائج مطابقة</h3>
-            <p className="text-xs text-[#7f6a55] font-bold">جرّب البحث بكلمة أخرى أو تصفح القائمة الكاملة</p>
+            <h3 className="text-base font-bold text-[#2b1a10] mb-1">
+              لا توجد نتائج مطابقة
+            </h3>
+            <p className="text-xs text-[#7f6a55] font-bold">
+              جرّب البحث بكلمة أخرى أو تصفح القائمة الكاملة
+            </p>
           </motion.div>
         )}
 
         {/* ── NAMES GRID ── */}
         <div className="grid grid-cols-2 gap-3 mb-8">
-            {filteredNames.map((item, idx) => {
-              const isFav = favorites.includes(item.id);
-              
-              return (
-                <div
-                  key={item.id}
-                  onClick={() => setSelectedNameId(item.id)}
-                  className="cut-crystal-panel rounded-[26px] p-4 flex flex-col justify-between cursor-pointer hover:scale-[1.02] active:scale-95 transition-all min-h-[145px]"
-                >
-                  {/* Card top */}
-                  <div className="flex items-start justify-between w-full">
-                    {/* ID Badge */}
-                    <span className="text-[10px] font-bold text-[#7f6a55]/60 font-mono">
-                      #{item.id.toString().padStart(2, "0")}
-                    </span>
+          {filteredNames.map((item, idx) => {
+            const isFav = favorites.includes(item.id);
 
-                    {/* Favorite Heart Button */}
-                    <button
-                      onClick={(e) => toggleFavorite(item.id, e)}
-                      className="p-1 rounded-full text-[#7f6a55]/40 hover:text-[#b88a4f] active:scale-125 transition-transform"
-                      aria-label="تفضيل"
-                    >
-                      <Heart 
-                        size={15} 
-                        className={isFav ? "fill-current text-[#b88a4f]" : "text-[#7f6a55]/40"} 
-                      />
-                    </button>
-                  </div>
+            return (
+              <div
+                key={item.id}
+                onClick={() => setSelectedNameId(item.id)}
+                className="cut-crystal-panel rounded-[26px] p-4 flex flex-col justify-between cursor-pointer hover:scale-[1.02] active:scale-95 transition-all min-h-[145px]"
+              >
+                {/* Card top */}
+                <div className="flex items-start justify-between w-full">
+                  {/* ID Badge */}
+                  <span className="text-[10px] font-bold text-[#7f6a55]/60 font-mono">
+                    #{item.id.toString().padStart(2, "0")}
+                  </span>
 
-                  {/* Calligraphic Name rendering */}
-                  <div className="my-1.5 text-center">
-                    <h3 className="text-[25px] font-display font-bold text-[#2b1a10] leading-tight drop-shadow-sm select-none">
-                      {item.name}
-                    </h3>
-                  </div>
-
-                  {/* Meaning Subtitles */}
-                  <div className="text-center w-full mt-1">
-                    <p className="text-[11px] font-bold text-[#b88a4f] leading-none mb-0.5 truncate select-none">
-                      {item.transliteration}
-                    </p>
-                    <p className="text-[10px] text-[#7f6a55] font-bold truncate opacity-85 select-none">
-                      {item.translation}
-                    </p>
-                  </div>
+                  {/* Favorite Heart Button */}
+                  <button
+                    onClick={(e) => toggleFavorite(item.id, e)}
+                    className="p-1 rounded-full text-[#7f6a55]/40 hover:text-[#b88a4f] active:scale-125 transition-transform"
+                    aria-label="تفضيل"
+                  >
+                    <Heart
+                      size={15}
+                      className={
+                        isFav
+                          ? "fill-current text-[#b88a4f]"
+                          : "text-[#7f6a55]/40"
+                      }
+                    />
+                  </button>
                 </div>
-              );
-            })}
+
+                {/* Calligraphic Name rendering */}
+                <div className="my-1.5 text-center">
+                  <h3 className="text-[25px] font-display font-bold text-[#2b1a10] leading-tight drop-shadow-sm select-none">
+                    {item.name}
+                  </h3>
+                </div>
+
+                {/* Meaning Subtitles */}
+                <div className="text-center w-full mt-1">
+                  <p className="text-[11px] font-bold text-[#b88a4f] leading-none mb-0.5 truncate select-none">
+                    {item.transliteration}
+                  </p>
+                  <p className="text-[10px] text-[#7f6a55] font-bold truncate opacity-85 select-none">
+                    {item.translation}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
 
@@ -290,9 +334,13 @@ export default function AsmaAlHusnaScreen({ onClose }: Props) {
                     onClick={() => toggleFavorite(selectedName.id)}
                     className="p-1.5 rounded-full text-[#7f6a55]/40 hover:text-[#b88a4f] active:scale-125 transition-transform"
                   >
-                    <Heart 
-                      size={18} 
-                      className={favorites.includes(selectedName.id) ? "fill-current text-[#b88a4f]" : "text-[#7f6a55]/40"} 
+                    <Heart
+                      size={18}
+                      className={
+                        favorites.includes(selectedName.id)
+                          ? "fill-current text-[#b88a4f]"
+                          : "text-[#7f6a55]/40"
+                      }
                     />
                   </button>
                 </div>
@@ -387,14 +435,14 @@ export default function AsmaAlHusnaScreen({ onClose }: Props) {
         <div className="pointer-events-auto inline-flex items-center gap-1.5 px-2.5 py-2 cut-crystal-capsule">
           {/* الصفحة الرئيسية Tab */}
           <button
-            onClick={() => setActiveTab('main')}
+            onClick={() => setActiveTab("main")}
             className={`relative flex items-center gap-2 rounded-full px-5 py-2 transition-all duration-200 ${
-              activeTab === 'main' 
-                ? "text-[#2b1a10]" 
+              activeTab === "main"
+                ? "text-[#2b1a10]"
                 : "text-[#2b1a10]/50 hover:bg-[#2b1a10]/5 hover:text-[#2b1a10]/70"
             }`}
           >
-            {activeTab === 'main' && (
+            {activeTab === "main" && (
               <motion.div
                 layoutId="asmaTabIndicator"
                 className="absolute inset-0 rounded-full bg-gradient-to-b from-white/95 to-white/75 shadow-[0_2px_10px_rgba(43,26,16,0.15),inset_0_1px_1.5px_rgba(255,255,255,1)] border border-[#2b1a10]/12"
@@ -404,21 +452,25 @@ export default function AsmaAlHusnaScreen({ onClose }: Props) {
             <span className="relative z-10 flex items-center justify-center">
               <HomeIcon />
             </span>
-            <div className={`relative z-10 overflow-hidden transition-all duration-200 ease-out ${activeTab === 'main' ? "max-w-[100px] opacity-100" : "max-w-0 opacity-0"}`}>
-              <span className="text-[13px] font-bold whitespace-nowrap pl-1">الرئيسية</span>
+            <div
+              className={`relative z-10 overflow-hidden transition-all duration-200 ease-out ${activeTab === "main" ? "max-w-[100px] opacity-100" : "max-w-0 opacity-0"}`}
+            >
+              <span className="text-[13px] font-bold whitespace-nowrap pl-1">
+                الرئيسية
+              </span>
             </div>
           </button>
 
           {/* المفضلة Tab */}
           <button
-            onClick={() => setActiveTab('favorites')}
+            onClick={() => setActiveTab("favorites")}
             className={`relative flex items-center gap-2 rounded-full px-5 py-2 transition-all duration-200 ${
-              activeTab === 'favorites' 
-                ? "text-[#2b1a10]" 
+              activeTab === "favorites"
+                ? "text-[#2b1a10]"
                 : "text-[#2b1a10]/50 hover:bg-[#2b1a10]/5 hover:text-[#2b1a10]/70"
             }`}
           >
-            {activeTab === 'favorites' && (
+            {activeTab === "favorites" && (
               <motion.div
                 layoutId="asmaTabIndicator"
                 className="absolute inset-0 rounded-full bg-gradient-to-b from-white/95 to-white/75 shadow-[0_2px_10px_rgba(43,26,16,0.15),inset_0_1px_1.5px_rgba(255,255,255,1)] border border-[#2b1a10]/12"
@@ -426,10 +478,19 @@ export default function AsmaAlHusnaScreen({ onClose }: Props) {
               />
             )}
             <span className="relative z-10 flex items-center justify-center">
-              <Heart size={16} className={activeTab === 'favorites' ? "fill-current text-[#b88a4f]" : ""} />
+              <Heart
+                size={16}
+                className={
+                  activeTab === "favorites" ? "fill-current text-[#b88a4f]" : ""
+                }
+              />
             </span>
-            <div className={`relative z-10 overflow-hidden transition-all duration-200 ease-out ${activeTab === 'favorites' ? "max-w-[100px] opacity-100" : "max-w-0 opacity-0"}`}>
-              <span className="text-[13px] font-bold whitespace-nowrap pl-1">المفضلة ({favorites.length})</span>
+            <div
+              className={`relative z-10 overflow-hidden transition-all duration-200 ease-out ${activeTab === "favorites" ? "max-w-[100px] opacity-100" : "max-w-0 opacity-0"}`}
+            >
+              <span className="text-[13px] font-bold whitespace-nowrap pl-1">
+                المفضلة ({favorites.length})
+              </span>
             </div>
           </button>
         </div>

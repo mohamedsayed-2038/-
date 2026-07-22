@@ -1,21 +1,25 @@
 import React, { useMemo, useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { 
-  ChevronRight, 
-  Bookmark, 
-  Clock, 
-  Download, 
+import {
+  ChevronRight,
+  Bookmark,
+  Clock,
+  Download,
   Trash2,
   FolderDown,
   Loader2,
   CloudLightning,
   Smartphone,
-  BookOpen
+  BookOpen,
 } from "lucide-react";
 import type { Reciter, Moshaf } from "@/types/quran";
 import { surahNames } from "@/data/surahNames";
 import { vocalizedSurahNames } from "@/data/vocalizedSurahNames";
-import { isAudioDownloaded, downloadAudioFile, removeAudioFile } from "@/utils/audioCache";
+import {
+  isAudioDownloaded,
+  downloadAudioFile,
+  removeAudioFile,
+} from "@/utils/audioCache";
 
 interface Props {
   reciter: Reciter;
@@ -28,15 +32,15 @@ interface Props {
   onReadSurah?: (surahId: number) => void;
 }
 
-export default function QuranSurahsScreen({ 
-  reciter, 
-  moshaf, 
-  onBack, 
-  onPlaySurah, 
+export default function QuranSurahsScreen({
+  reciter,
+  moshaf,
+  onBack,
+  onPlaySurah,
   currentlyPlayingId,
   isPlaying,
   onTriggerTimer,
-  onReadSurah
+  onReadSurah,
 }: Props) {
   const [downloadedSurahs, setDownloadedSurahs] = useState<number[]>([]);
   const [downloadingSurahs, setDownloadingSurahs] = useState<number[]>([]);
@@ -44,7 +48,10 @@ export default function QuranSurahsScreen({
   const [surahToDelete, setSurahToDelete] = useState<number | null>(null);
 
   const surahIds = useMemo(() => {
-    return moshaf.surah_list.split(",").map(Number).filter((id) => !isNaN(id) && id > 0);
+    return moshaf.surah_list
+      .split(",")
+      .map(Number)
+      .filter((id) => !isNaN(id) && id > 0);
   }, [moshaf]);
 
   useEffect(() => {
@@ -63,26 +70,28 @@ export default function QuranSurahsScreen({
       }
     };
     checkDownloads();
-    return () => { mounted = false; };
+    return () => {
+      mounted = false;
+    };
   }, [surahIds, moshaf.server]);
 
   const handleDownloadToggle = async (surahId: number, e: React.MouseEvent) => {
     e.stopPropagation();
     const url = `${moshaf.server}${surahId.toString().padStart(3, "0")}.mp3`;
-    
+
     if (downloadedSurahs.includes(surahId)) {
       setSurahToDelete(surahId);
     } else {
       if (downloadingSurahs.includes(surahId)) return;
-      
-      setDownloadingSurahs(prev => [...prev, surahId]);
+
+      setDownloadingSurahs((prev) => [...prev, surahId]);
       try {
         await downloadAudioFile(url);
-        setDownloadedSurahs(prev => [...prev, surahId]);
+        setDownloadedSurahs((prev) => [...prev, surahId]);
       } catch (error) {
         console.error("Failed to download", error);
       } finally {
-        setDownloadingSurahs(prev => prev.filter(id => id !== surahId));
+        setDownloadingSurahs((prev) => prev.filter((id) => id !== surahId));
       }
     }
   };
@@ -92,7 +101,7 @@ export default function QuranSurahsScreen({
     const url = `${moshaf.server}${surahToDelete.toString().padStart(3, "0")}.mp3`;
     try {
       await removeAudioFile(url);
-      setDownloadedSurahs(prev => prev.filter(id => id !== surahToDelete));
+      setDownloadedSurahs((prev) => prev.filter((id) => id !== surahToDelete));
     } catch (error) {
       console.error("Failed to delete", error);
     } finally {
@@ -103,14 +112,17 @@ export default function QuranSurahsScreen({
   const handleBookmarkToggle = (surahId: number, e: React.MouseEvent) => {
     e.stopPropagation();
     if (bookmarkedSurahs.includes(surahId)) {
-      setBookmarkedSurahs(prev => prev.filter(id => id !== surahId));
+      setBookmarkedSurahs((prev) => prev.filter((id) => id !== surahId));
     } else {
-      setBookmarkedSurahs(prev => [...prev, surahId]);
+      setBookmarkedSurahs((prev) => [...prev, surahId]);
     }
   };
 
   return (
-    <div className="min-h-screen bg-[#ece7de] text-[#2b1a10] flex flex-col font-sans relative overflow-hidden" dir="rtl">
+    <div
+      className="min-h-screen bg-[#ece7de] text-[#2b1a10] flex flex-col font-sans relative overflow-hidden"
+      dir="rtl"
+    >
       {/* Background elegant overlay */}
       <div className="absolute top-0 right-0 w-full h-[300px] bg-gradient-to-b from-[#b88a4f]/5 to-transparent pointer-events-none" />
 
@@ -138,8 +150,12 @@ export default function QuranSurahsScreen({
             {reciter.name.trim().charAt(0)}
           </div>
           <div className="text-right flex-1">
-            <h2 className="text-[22px] font-bold text-[#2b1a10] leading-tight mb-1">{reciter.name}</h2>
-            <p className="text-[13px] text-[#7f6a55] font-bold">{moshaf.name.replace("مرتل", "").trim()} - مرتل</p>
+            <h2 className="text-[22px] font-bold text-[#2b1a10] leading-tight mb-1">
+              {reciter.name}
+            </h2>
+            <p className="text-[13px] text-[#7f6a55] font-bold">
+              {moshaf.name.replace("مرتل", "").trim()} - مرتل
+            </p>
           </div>
         </div>
 
@@ -179,8 +195,8 @@ export default function QuranSurahsScreen({
                 key={surahId}
                 onClick={() => onPlaySurah(surahId, surahIds)}
                 className={`w-full h-[60px] md:h-[64px] rounded-full px-5 md:px-6 flex items-center justify-between group active:scale-[0.99] transition-all duration-200 cursor-pointer relative overflow-hidden ${
-                  isCurrentPlaying 
-                    ? "bg-[#f5ebd6]/90 border border-[#c49a62] shadow-md" 
+                  isCurrentPlaying
+                    ? "bg-[#f5ebd6]/90 border border-[#c49a62] shadow-md"
                     : "cut-crystal-panel hover:bg-[#f5ebd6]/30 shadow-sm"
                 }`}
               >
@@ -189,41 +205,75 @@ export default function QuranSurahsScreen({
                   <div className="relative w-[34px] h-[34px] flex items-center justify-center shrink-0">
                     {isCurrentPlaying ? (
                       <div className="w-full h-full rounded-full bg-[#b88a4f] flex items-center justify-center shadow-sm">
-                        <div className="flex items-center gap-0.5 h-3.5 shrink-0" dir="ltr">
-                          <span className={`w-0.5 bg-white rounded-full origin-bottom ${isPlaying ? "animate-[bounce_0.8s_infinite_100ms]" : "h-1"}`} style={{ height: isPlaying ? "100%" : "3px" }} />
-                          <span className={`w-0.5 bg-white rounded-full origin-bottom ${isPlaying ? "animate-[bounce_0.8s_infinite_300ms]" : "h-2"}`} style={{ height: isPlaying ? "60%" : "8px" }} />
-                          <span className={`w-0.5 bg-white rounded-full origin-bottom ${isPlaying ? "animate-[bounce_0.8s_infinite_500ms]" : "h-1.2"}`} style={{ height: isPlaying ? "80%" : "5px" }} />
+                        <div
+                          className="flex items-center gap-0.5 h-3.5 shrink-0"
+                          dir="ltr"
+                        >
+                          <span
+                            className={`w-0.5 bg-white rounded-full origin-bottom ${isPlaying ? "animate-[bounce_0.8s_infinite_100ms]" : "h-1"}`}
+                            style={{ height: isPlaying ? "100%" : "3px" }}
+                          />
+                          <span
+                            className={`w-0.5 bg-white rounded-full origin-bottom ${isPlaying ? "animate-[bounce_0.8s_infinite_300ms]" : "h-2"}`}
+                            style={{ height: isPlaying ? "60%" : "8px" }}
+                          />
+                          <span
+                            className={`w-0.5 bg-white rounded-full origin-bottom ${isPlaying ? "animate-[bounce_0.8s_infinite_500ms]" : "h-1.2"}`}
+                            style={{ height: isPlaying ? "80%" : "5px" }}
+                          />
                         </div>
                       </div>
                     ) : (
-                      <svg viewBox="0 0 24 24" className="w-full h-full fill-none stroke-[#b88a4f] transition-transform duration-500 group-hover:rotate-[45deg]" strokeWidth="1.2">
+                      <svg
+                        viewBox="0 0 24 24"
+                        className="w-full h-full fill-none stroke-[#b88a4f] transition-transform duration-500 group-hover:rotate-[45deg]"
+                        strokeWidth="1.2"
+                      >
                         {/* Outer 8-pointed star */}
                         <path d="M12 2 L15 5 L19 5 L19 9 L22 12 L19 15 L19 19 L15 19 L12 22 L9 19 L5 19 L5 15 L2 12 L5 9 L5 5 L9 5 Z" />
                         {/* Inner 8-pointed star */}
-                        <path d="M12 5 L14.1 7.1 L17 7.1 L17 10 L19.1 12 L17 14.1 L17 17 L14.1 17 L12 19.1 L9.9 17 L7 17 L7 14.1 L4.9 12 L7 9.9 L7 7.1 L9.9 7.1 Z" strokeWidth="0.9" />
+                        <path
+                          d="M12 5 L14.1 7.1 L17 7.1 L17 10 L19.1 12 L17 14.1 L17 17 L14.1 17 L12 19.1 L9.9 17 L7 17 L7 14.1 L4.9 12 L7 9.9 L7 7.1 L9.9 7.1 Z"
+                          strokeWidth="0.9"
+                        />
                         {/* Inner circle */}
                         <circle cx="12" cy="12" r="3" strokeWidth="0.8" />
                         {/* Center solid dot */}
-                        <circle cx="12" cy="12" r="1" className="fill-[#b88a4f]" />
+                        <circle
+                          cx="12"
+                          cy="12"
+                          r="1"
+                          className="fill-[#b88a4f]"
+                        />
                       </svg>
                     )}
                   </div>
 
                   <div className="flex flex-col text-right truncate">
-                    <span className={`font-display font-bold text-[18px] md:text-[20px] transition-colors leading-none pt-1 select-none whitespace-nowrap truncate ${
-                      isCurrentPlaying ? "text-[#b88a4f]" : "text-[#2b1a10] group-hover:text-[#b88a4f]"
-                    }`}>
-                      {vocalizedSurahNames[surahId] || `سُورَةُ ${surahNames[surahId]}`}
+                    <span
+                      className={`font-display font-bold text-[18px] md:text-[20px] transition-colors leading-none pt-1 select-none whitespace-nowrap truncate ${
+                        isCurrentPlaying
+                          ? "text-[#b88a4f]"
+                          : "text-[#2b1a10] group-hover:text-[#b88a4f]"
+                      }`}
+                    >
+                      {vocalizedSurahNames[surahId] ||
+                        `سُورَةُ ${surahNames[surahId]}`}
                     </span>
                     <span className="text-[8px] md:text-[8.5px] text-[#7f6a55] font-bold mt-1 font-sans">
-                      {isDownloaded ? "متاحة بدون إنترنت" : "تتطلب اتصال بالإنترنت"}
+                      {isDownloaded
+                        ? "متاحة بدون إنترنت"
+                        : "تتطلب اتصال بالإنترنت"}
                     </span>
                   </div>
                 </div>
 
                 {/* Left side: Download and Bookmark icons */}
-                <div className="flex items-center gap-1.5 md:gap-2 relative z-10 shrink-0 ml-2" onClick={(e) => e.stopPropagation()}>
-                  <button 
+                <div
+                  className="flex items-center gap-1.5 md:gap-2 relative z-10 shrink-0 ml-2"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <button
                     onClick={(e) => {
                       e.stopPropagation();
                       if (onReadSurah) onReadSurah(surahId);
@@ -234,30 +284,38 @@ export default function QuranSurahsScreen({
                     <BookOpen size={15} strokeWidth={2.2} />
                   </button>
 
-                  <button 
+                  <button
                     onClick={(e) => handleBookmarkToggle(surahId, e)}
                     className={`w-8.5 h-8.5 flex items-center justify-center rounded-full active:scale-95 transition-all ${
-                      isBookmarked 
-                        ? "text-[#b88a4f] bg-[#b88a4f]/10" 
+                      isBookmarked
+                        ? "text-[#b88a4f] bg-[#b88a4f]/10"
                         : "text-[#7f6a55] hover:bg-[#b88a4f]/5"
                     }`}
                   >
-                    <Bookmark size={15} fill={isBookmarked ? "currentColor" : "none"} strokeWidth={2.2} />
+                    <Bookmark
+                      size={15}
+                      fill={isBookmarked ? "currentColor" : "none"}
+                      strokeWidth={2.2}
+                    />
                   </button>
 
-                  <button 
+                  <button
                     onClick={(e) => handleDownloadToggle(surahId, e)}
                     disabled={isDownloading}
                     className={`w-8.5 h-8.5 flex items-center justify-center rounded-full active:scale-95 transition-all ${
-                      isDownloaded 
-                        ? "text-[#b88a4f] bg-[#b88a4f]/10 hover:bg-[#b88a4f]/20" 
+                      isDownloaded
+                        ? "text-[#b88a4f] bg-[#b88a4f]/10 hover:bg-[#b88a4f]/20"
                         : isDownloading
-                        ? "text-[#b88a4f] bg-transparent"
-                        : "text-[#7f6a55] hover:bg-[#b88a4f]/5"
+                          ? "text-[#b88a4f] bg-transparent"
+                          : "text-[#7f6a55] hover:bg-[#b88a4f]/5"
                     }`}
                   >
                     {isDownloading ? (
-                      <Loader2 size={15} className="animate-spin" strokeWidth={2.5} />
+                      <Loader2
+                        size={15}
+                        className="animate-spin"
+                        strokeWidth={2.5}
+                      />
                     ) : isDownloaded ? (
                       <Smartphone size={15} strokeWidth={2.2} />
                     ) : (
@@ -282,7 +340,7 @@ export default function QuranSurahsScreen({
               onClick={() => setSurahToDelete(null)}
               className="absolute inset-0 bg-[#2b1a10]/40 backdrop-blur-sm"
             />
-            
+
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -293,12 +351,15 @@ export default function QuranSurahsScreen({
               <div className="w-14 h-14 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto mb-4 border border-red-100">
                 <Trash2 size={24} strokeWidth={1.5} />
               </div>
-              
-              <h3 className="text-[18px] font-bold text-[#2b1a10] mb-2">حذف التلاوة المحلية</h3>
+
+              <h3 className="text-[18px] font-bold text-[#2b1a10] mb-2">
+                حذف التلاوة المحلية
+              </h3>
               <p className="text-[13px] text-[#7f6a55] font-medium leading-relaxed mb-6 px-2">
-                سيتم حذف الملف من جهازك. ستحتاج إلى اتصال بالإنترنت للاستماع إليها مجدداً.
+                سيتم حذف الملف من جهازك. ستحتاج إلى اتصال بالإنترنت للاستماع
+                إليها مجدداً.
               </p>
-              
+
               <div className="flex gap-2.5">
                 <button
                   onClick={() => setSurahToDelete(null)}

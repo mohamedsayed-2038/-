@@ -1,8 +1,12 @@
-export type CalculationMethod = "EGYPTIAN" | "UMM_AL_QURA" | "ISNA" | "KARACHI" | "MWL";
+export type CalculationMethod =
+  "EGYPTIAN" | "UMM_AL_QURA" | "ISNA" | "KARACHI" | "MWL";
 export type AsrSchool = "STANDARD" | "HANAFI";
 
 // Bounding box boundary checks to find the most accurate prayer calculation parameters automatically!
-export function detectCalcMethodByLocation(lat: number, lon: number): CalculationMethod {
+export function detectCalcMethodByLocation(
+  lat: number,
+  lon: number,
+): CalculationMethod {
   // Egypt bounding box: Lat [22, 32], Lon [25, 36]
   if (lat >= 21.8 && lat <= 31.8 && lon >= 24.8 && lon <= 36.2) {
     return "EGYPTIAN";

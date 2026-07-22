@@ -36,7 +36,6 @@ export default function SplashScreen({ onComplete }: SplashScreenProps) {
 
           {/* Central Typography and Verse */}
           <div className="relative z-10 flex flex-col items-center w-full text-center px-4">
-            
             {/* Logo Image */}
             <motion.div
               initial={{ opacity: 0, y: 12, scale: 0.95 }}
@@ -44,9 +43,9 @@ export default function SplashScreen({ onComplete }: SplashScreenProps) {
               transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
               className="w-64 h-64 sm:w-80 sm:h-80 mb-6 mix-blend-multiply"
             >
-              <img 
-                src={logoImage} 
-                alt="شعار سكينة" 
+              <img
+                src={logoImage}
+                alt="شعار سكينة"
                 className="w-full h-full object-contain"
               />
             </motion.div>
@@ -58,9 +57,14 @@ export default function SplashScreen({ onComplete }: SplashScreenProps) {
               style={{ direction: "rtl" }}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ duration: 1.2, delay: 0.6, ease: [0.16, 1, 0.3, 1] }}
+              transition={{
+                duration: 1.2,
+                delay: 0.6,
+                ease: [0.16, 1, 0.3, 1],
+              }}
             >
-              ﴿ إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا ﴾
+              ﴿ إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا
+              مَّوْقُوتًا ﴾
             </motion.p>
           </div>
         </motion.div>

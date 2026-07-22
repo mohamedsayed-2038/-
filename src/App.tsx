@@ -1,9 +1,23 @@
-import React, { useEffect, useMemo, useRef, useState, useCallback, startTransition } from "react";
+import React, {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useCallback,
+  startTransition,
+} from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { dailyHadithData } from "@/data/dailyHadithData";
-import { detectCalcMethodByLocation, detectAsrSchoolByLocation } from "@/utils/locationDetection";
+import {
+  detectCalcMethodByLocation,
+  detectAsrSchoolByLocation,
+} from "@/utils/locationDetection";
 import type { CalculationMethod, AsrSchool } from "@/utils/locationDetection";
-import { calculatePrayerTimes, getLocalTimeMinutes, getLocalNowForCountdown } from "@/utils/prayerTimes";
+import {
+  calculatePrayerTimes,
+  getLocalTimeMinutes,
+  getLocalNowForCountdown,
+} from "@/utils/prayerTimes";
 import type { PrayerItem } from "@/utils/prayerTimes";
 import ManualLocationDialog from "@/components/ManualLocationDialog";
 import AzkarTabScreen from "@/components/AzkarTabScreen";
@@ -11,19 +25,50 @@ import AzkarCounterScreen from "@/components/AzkarCounterScreen";
 import SplashScreen from "@/components/SplashScreen";
 import QuranTabScreen from "@/components/QuranTabScreen";
 import AsmaAlHusnaScreen from "@/components/AsmaAlHusnaScreen";
-import { SakeenahAIScreen } from "@/components/SakeenahAIScreen";
 import { SettingsScreen } from "@/components/SettingsScreen";
 import { PrayerSettingsScreen } from "@/components/PrayerSettingsScreen";
 import { PrayerCardSpeakerIcon } from "@/components/PrayerCardSpeakerIcon";
 import { WeatherDisplay } from "@/components/WeatherDisplay";
 import { HadithCard } from "@/components/HadithCard";
-import { PrayerNotificationsService } from "@/services/PrayerNotificationsService";
-import { BookOpenText, Sparkles, ChevronDown, ChevronUp } from "lucide-react";
-import { PrayerKey, TabType, AzkarCounterType, WeatherData } from "@/types/app.types";
-import { backgrounds, prayerReflections, calcMethodLabels, asrSchoolLabels } from "@/constants/prayerContent";
-import { ringRadius, ringLength, TOTAL_SLIDES, SWIPE_THRESHOLD_PX, SWIPE_VELOCITY_PX, DIRECTION_LOCK_PX, EDGE_RESISTANCE } from "@/constants/uiConstants";
-import { getDayOfYear, getCurrentPrayerIndex, getCountdownSeconds, formatCountdown } from "@/utils/timeHelpers";
-import { SettingsIcon, HomeIcon, AdhkarIcon, PrayerIcon, ClockTiny, PlayTiny, LocationPin, ArrowLeftIcon } from "@/components/icons/AppIcons";
+
+import { BookOpenText, ChevronDown, ChevronUp } from "lucide-react";
+import {
+  PrayerKey,
+  TabType,
+  AzkarCounterType,
+  WeatherData,
+} from "@/types/app.types";
+import {
+  backgrounds,
+  prayerReflections,
+  calcMethodLabels,
+  asrSchoolLabels,
+} from "@/constants/prayerContent";
+import {
+  ringRadius,
+  ringLength,
+  TOTAL_SLIDES,
+  SWIPE_THRESHOLD_PX,
+  SWIPE_VELOCITY_PX,
+  DIRECTION_LOCK_PX,
+  EDGE_RESISTANCE,
+} from "@/constants/uiConstants";
+import {
+  getDayOfYear,
+  getCurrentPrayerIndex,
+  getCountdownSeconds,
+  formatCountdown,
+} from "@/utils/timeHelpers";
+import {
+  SettingsIcon,
+  HomeIcon,
+  AdhkarIcon,
+  PrayerIcon,
+  ClockTiny,
+  PlayTiny,
+  LocationPin,
+  ArrowLeftIcon,
+} from "@/components/icons/AppIcons";
 
 /* ════════════════════════════════════════════════════════════════════════
    STATIC DATA
@@ -31,11 +76,9 @@ import { SettingsIcon, HomeIcon, AdhkarIcon, PrayerIcon, ClockTiny, PlayTiny, Lo
 
 /* prayerSchedule is now computed dynamically — see useMemo below */
 
-
 /* ════════════════════════════════════════════════════════════════════════
    CONSTANTS
    ════════════════════════════════════════════════════════════════════════ */
-
 
 /* ════════════════════════════════════════════════════════════════════════
    HELPERS
@@ -57,7 +100,8 @@ export default function App() {
   const [showLocationDialog, setShowLocationDialog] = useState(false);
   const [showAzkarCounter, setShowAzkarCounter] = useState(false);
   const [showAsmaAlHusna, setShowAsmaAlHusna] = useState(false);
-  const [azkarCounterType, setAzkarCounterType] = useState<AzkarCounterType>("morning");
+  const [azkarCounterType, setAzkarCounterType] =
+    useState<AzkarCounterType>("morning");
   const [hisnCategory, setHisnCategory] = useState<string>("");
 
   // Track whether to hide bottom floating navigation based on Quran sub-screens (Sheikh profile, Audio player)
@@ -65,9 +109,14 @@ export default function App() {
   const [isScrolled, setIsScrolled] = useState(false);
 
   // Prayer Settings Overlay State
-  const [editingPrayer, setEditingPrayer] = useState<{ id: string; name: string } | null>(null);
-  const [prayerSettingsRefreshTrigger, setPrayerSettingsRefreshTrigger] = useState(0);
-  const [isSecondaryTimesExpanded, setIsSecondaryTimesExpanded] = useState(false);
+  const [editingPrayer, setEditingPrayer] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
+  const [prayerSettingsRefreshTrigger, setPrayerSettingsRefreshTrigger] =
+    useState(0);
+  const [isSecondaryTimesExpanded, setIsSecondaryTimesExpanded] =
+    useState(false);
 
   const [isAutoLocation, setIsAutoLocation] = useState<boolean>(() => {
     try {
@@ -77,7 +126,7 @@ export default function App() {
       return true;
     }
   });
-  
+
   const [cityName, setCityName] = useState<string>(() => {
     try {
       return localStorage.getItem("app_cityName") || "القاهرة، مصر";
@@ -85,7 +134,7 @@ export default function App() {
       return "القاهرة، مصر";
     }
   });
-  
+
   const [cityLat, setCityLat] = useState<number>(() => {
     try {
       const saved = localStorage.getItem("app_cityLat");
@@ -94,7 +143,7 @@ export default function App() {
       return 30.0444;
     }
   });
-  
+
   const [cityLon, setCityLon] = useState<number>(() => {
     try {
       const saved = localStorage.getItem("app_cityLon");
@@ -111,7 +160,7 @@ export default function App() {
       return "EGYPTIAN";
     }
   });
-  
+
   const [asrSchool, setAsrSchool] = useState<AsrSchool>(() => {
     try {
       const saved = localStorage.getItem("app_asrSchool") as AsrSchool;
@@ -139,32 +188,36 @@ export default function App() {
     }
   });
 
-  const [isPrayerReminderEnabled, setIsPrayerReminderEnabled] = useState<boolean>(() => {
-    try {
-      const saved = localStorage.getItem("app_isPrayerReminderEnabled");
-      return saved !== null ? saved === "true" : true;
-    } catch {
-      return true;
-    }
-  });
+  const [isPrayerReminderEnabled, setIsPrayerReminderEnabled] =
+    useState<boolean>(() => {
+      try {
+        const saved = localStorage.getItem("app_isPrayerReminderEnabled");
+        return saved !== null ? saved === "true" : true;
+      } catch {
+        return true;
+      }
+    });
 
-  const [isPrePrayerReminderEnabled, setIsPrePrayerReminderEnabled] = useState<boolean>(() => {
-    try {
-      const saved = localStorage.getItem("app_isPrePrayerReminderEnabled");
-      return saved !== null ? saved === "true" : true;
-    } catch {
-      return true;
-    }
-  });
+  const [isPrePrayerReminderEnabled, setIsPrePrayerReminderEnabled] =
+    useState<boolean>(() => {
+      try {
+        const saved = localStorage.getItem("app_isPrePrayerReminderEnabled");
+        return saved !== null ? saved === "true" : true;
+      } catch {
+        return true;
+      }
+    });
 
-  const [isMulkReminderEnabled, setIsMulkReminderEnabled] = useState<boolean>(() => {
-    try {
-      const saved = localStorage.getItem("app_isMulkReminderEnabled");
-      return saved !== null ? saved === "true" : false;
-    } catch {
-      return false;
-    }
-  });
+  const [isMulkReminderEnabled, setIsMulkReminderEnabled] = useState<boolean>(
+    () => {
+      try {
+        const saved = localStorage.getItem("app_isMulkReminderEnabled");
+        return saved !== null ? saved === "true" : false;
+      } catch {
+        return false;
+      }
+    },
+  );
 
   const [mulkReminderTime, setMulkReminderTime] = useState<string>(() => {
     try {
@@ -174,14 +227,15 @@ export default function App() {
     }
   });
 
-  const [isBaqarahReminderEnabled, setIsBaqarahReminderEnabled] = useState<boolean>(() => {
-    try {
-      const saved = localStorage.getItem("app_isBaqarahReminderEnabled");
-      return saved !== null ? saved === "true" : false;
-    } catch {
-      return false;
-    }
-  });
+  const [isBaqarahReminderEnabled, setIsBaqarahReminderEnabled] =
+    useState<boolean>(() => {
+      try {
+        const saved = localStorage.getItem("app_isBaqarahReminderEnabled");
+        return saved !== null ? saved === "true" : false;
+      } catch {
+        return false;
+      }
+    });
 
   const [baqarahReminderTime, setBaqarahReminderTime] = useState<string>(() => {
     try {
@@ -198,7 +252,9 @@ export default function App() {
     let isMounted = true;
     async function fetchWeather() {
       try {
-        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${cityLat}&longitude=${cityLon}&current_weather=true`);
+        const res = await fetch(
+          `https://api.open-meteo.com/v1/forecast?latitude=${cityLat}&longitude=${cityLon}&current_weather=true`,
+        );
         const data = await res.json();
         if (isMounted && data.current_weather) {
           setWeather({
@@ -212,13 +268,23 @@ export default function App() {
       }
     }
     fetchWeather();
-    return () => { isMounted = false; };
+    return () => {
+      isMounted = false;
+    };
   }, [cityLat, cityLon]);
 
   /* ── Dynamic prayer schedule (recomputes when location/date changes) ── */
   const prayerSchedule = useMemo<PrayerItem[]>(
     () => calculatePrayerTimes(now, cityLat, cityLon, calcMethod, asrSchool),
-    [now.getDate(), now.getMonth(), now.getFullYear(), cityLat, cityLon, calcMethod, asrSchool]
+    [
+      now.getDate(),
+      now.getMonth(),
+      now.getFullYear(),
+      cityLat,
+      cityLon,
+      calcMethod,
+      asrSchool,
+    ],
   );
 
   useEffect(() => {
@@ -235,109 +301,7 @@ export default function App() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, [activeTab]);
 
-  useEffect(() => {
-    let isMounted = true;
-    async function initNotifications() {
-      try {
-        const granted = await PrayerNotificationsService.requestPermission();
-        if (!isMounted) return;
-        
-        // Always clear old scheduled notifications first
-        await PrayerNotificationsService.clearAllScheduled();
-
-        if (granted) {
-          // Schedule notifications for each prayer except sunrise
-          for (const prayer of prayerSchedule) {
-            if (prayer.key === "sunrise" || !prayer.date) continue;
-
-            const reflection = prayerReflections[prayer.key];
-            const verseText = reflection 
-              ? (reflection.isQuran ? `﴿ ${reflection.text} ﴾ - ${reflection.source}` : `« ${reflection.text} » - ${reflection.source}`)
-              : "";
-
-            // Schedule pre-prayer reminder if enabled
-            if (isPrePrayerReminderEnabled) {
-              await PrayerNotificationsService.schedulePrePrayerReminder(prayer.key, prayer.name, prayer.date, verseText);
-            }
-            
-            // Schedule prayer time adhan if enabled
-            if (isPrayerReminderEnabled) {
-              await PrayerNotificationsService.schedulePrayerTime(prayer.key, prayer.name, prayer.date, verseText);
-            }
-          }
-
-          // Schedule Surah Al-Mulk reminder if enabled
-          if (isMulkReminderEnabled) {
-            await PrayerNotificationsService.scheduleMulkReminder(mulkReminderTime);
-          }
-
-          // Schedule Surah Al-Baqarah reminder if enabled
-          if (isBaqarahReminderEnabled) {
-            await PrayerNotificationsService.scheduleBaqarahReminder(baqarahReminderTime);
-          }
-
-          // Schedule sub spiritual reminders if enabled
-          const duhaEnabled = localStorage.getItem("app_isDuhaReminderEnabled") === "true";
-          const midnightEnabled = localStorage.getItem("app_isMidnightReminderEnabled") === "true";
-          const tahajjudEnabled = localStorage.getItem("app_isTahajjudReminderEnabled") === "true";
-
-          const sunrisePrayer = prayerSchedule.find(p => p.key === "sunrise");
-          const fajrPrayer = prayerSchedule.find(p => p.key === "fajr");
-          const maghribPrayer = prayerSchedule.find(p => p.key === "maghrib");
-
-          if (duhaEnabled && sunrisePrayer && sunrisePrayer.date) {
-            const duhaDate = new Date(sunrisePrayer.date.getTime() + 15 * 60 * 1000);
-            await PrayerNotificationsService.scheduleSpiritualReminder(
-              "duha",
-              "صلاة الضحى",
-              duhaDate,
-              "حان الآن وقت صلاة الضحى، صلاة الأوابين."
-            );
-          }
-
-          if (fajrPrayer && fajrPrayer.date && maghribPrayer && maghribPrayer.date) {
-            const nextFajrDate = new Date(fajrPrayer.date.getTime() + 24 * 60 * 60 * 1000);
-            const nightDurationMs = nextFajrDate.getTime() - maghribPrayer.date.getTime();
-
-            if (midnightEnabled) {
-              const midnightDate = new Date(maghribPrayer.date.getTime() + nightDurationMs / 2);
-              await PrayerNotificationsService.scheduleSpiritualReminder(
-                "midnight",
-                "منتصف الليل الإسلامي",
-                midnightDate,
-                "دخل الآن وقت منتصف الليل الإسلامي."
-              );
-            }
-
-            if (tahajjudEnabled) {
-              const tahajjudDate = new Date(nextFajrDate.getTime() - nightDurationMs / 3);
-              await PrayerNotificationsService.scheduleSpiritualReminder(
-                "tahajjud",
-                "الثلث الأخير من الليل",
-                tahajjudDate,
-                "بدأ الآن الثلث الأخير من الليل، وقت النزول الإلهي والتهجد والاستغفار."
-              );
-            }
-          }
-        }
-      } catch (error) {
-        console.warn("Notification scheduling failed:", error);
-      }
-    }
-    initNotifications();
-    return () => {
-      isMounted = false;
-    };
-  }, [
-    prayerSchedule,
-    isPrayerReminderEnabled,
-    isPrePrayerReminderEnabled,
-    isMulkReminderEnabled,
-    mulkReminderTime,
-    isBaqarahReminderEnabled,
-    baqarahReminderTime,
-    prayerSettingsRefreshTrigger
-  ]);
+  // Removed notifications init for UI template
 
   const dateStrings = useMemo(() => {
     const hijriDate = new Intl.DateTimeFormat("ar-SA-u-ca-islamic", {
@@ -379,9 +343,11 @@ export default function App() {
     // 3. Calculate Progress gracefully wrapping across midnight
     const currentStart = current.minutes;
     const nextStartRaw = next.minutes;
-    const nextStart = nextStartRaw <= currentStart ? nextStartRaw + 24 * 60 : nextStartRaw;
-    const nowPosition = nowMinutes < currentStart ? nowMinutes + 24 * 60 : nowMinutes;
-    
+    const nextStart =
+      nextStartRaw <= currentStart ? nextStartRaw + 24 * 60 : nextStartRaw;
+    const nowPosition =
+      nowMinutes < currentStart ? nowMinutes + 24 * 60 : nowMinutes;
+
     const periodDuration = nextStart - currentStart;
     const elapsed = Math.max(0, nowPosition - currentStart);
     const progress = Math.min(1, elapsed / periodDuration);
@@ -394,14 +360,14 @@ export default function App() {
       const isCurrent = prayer.key === current.key;
       const isNext = prayer.key === next.key;
       let status = "";
-      
+
       if (isCurrent) {
         status = "الآن";
       } else if (isNext) {
         status = "التالية";
       } else {
         if (nowMinutes < fajrMinutes) {
-          status = "قادمة"; 
+          status = "قادمة";
         } else {
           status = prayer.minutes <= nowMinutes ? "تمت" : "قادمة";
         }
@@ -420,11 +386,14 @@ export default function App() {
       reflection: prayerReflections[current.key],
       heroPrayerName: current.name,
       nowMinutes,
-      augmentedSchedule
+      augmentedSchedule,
     };
   }, [now, prayerSchedule, cityLat, cityLon, dateStrings]);
 
-  const todayHadith = useMemo(() => dailyHadithData.getTodayHadith(), [now.getDate()]);
+  const todayHadith = useMemo(
+    () => dailyHadithData.getTodayHadith(),
+    [now.getDate()],
+  );
   const ringOffset = ringLength * (1 - state.progress);
 
   const secondaryTimes = useMemo(() => {
@@ -432,13 +401,19 @@ export default function App() {
     const sunrisePrayer = prayerSchedule.find((p) => p.key === "sunrise");
     const maghribPrayer = prayerSchedule.find((p) => p.key === "maghrib");
 
-    const defaultFajr = fajrPrayer?.date ? new Date(fajrPrayer.date) : new Date();
+    const defaultFajr = fajrPrayer?.date
+      ? new Date(fajrPrayer.date)
+      : new Date();
     if (!fajrPrayer?.date) defaultFajr.setHours(4, 30, 0, 0);
 
-    const defaultSunrise = sunrisePrayer?.date ? new Date(sunrisePrayer.date) : new Date();
+    const defaultSunrise = sunrisePrayer?.date
+      ? new Date(sunrisePrayer.date)
+      : new Date();
     if (!sunrisePrayer?.date) defaultSunrise.setHours(6, 5, 0, 0);
 
-    const defaultMaghrib = maghribPrayer?.date ? new Date(maghribPrayer.date) : new Date();
+    const defaultMaghrib = maghribPrayer?.date
+      ? new Date(maghribPrayer.date)
+      : new Date();
     if (!maghribPrayer?.date) defaultMaghrib.setHours(18, 50, 0, 0);
 
     // 1. Duha: 15 minutes after Sunrise
@@ -447,10 +422,12 @@ export default function App() {
     // 2. Midnight: Halfway between Maghrib and Fajr (of next day)
     const nextFajr = new Date(defaultFajr.getTime() + 24 * 60 * 60 * 1000);
     const nightDurationMs = nextFajr.getTime() - defaultMaghrib.getTime();
-    const midnightTime = new Date(defaultMaghrib.getTime() + nightDurationMs / 2);
+    const midnightTime = new Date(
+      defaultMaghrib.getTime() + nightDurationMs / 2,
+    );
 
     // 3. Last third of the night: Tahajjud start
-    const lastThirdTime = new Date(nextFajr.getTime() - (nightDurationMs / 3));
+    const lastThirdTime = new Date(nextFajr.getTime() - nightDurationMs / 3);
 
     const formatToLocalTimeAr = (date: Date): string => {
       const formatted = new Intl.DateTimeFormat("ar-EG", {
@@ -469,31 +446,40 @@ export default function App() {
   }, [prayerSchedule]);
 
   /* ── Handlers ── */
-  const handleCitySelected = useCallback((name: string, lat: number, lon: number) => {
-    setCityName(name);
-    setCityLat(lat);
-    setCityLon(lon);
-    if (isAutoCalcMethod) {
-      setCalcMethod(detectCalcMethodByLocation(lat, lon));
-    }
-    if (isAutoAsrSchool) {
-      setAsrSchool(detectAsrSchoolByLocation(lat, lon));
-    }
-  }, [isAutoCalcMethod, isAutoAsrSchool]);
+  const handleCitySelected = useCallback(
+    (name: string, lat: number, lon: number) => {
+      setCityName(name);
+      setCityLat(lat);
+      setCityLon(lon);
+      if (isAutoCalcMethod) {
+        setCalcMethod(detectCalcMethodByLocation(lat, lon));
+      }
+      if (isAutoAsrSchool) {
+        setAsrSchool(detectAsrSchoolByLocation(lat, lon));
+      }
+    },
+    [isAutoCalcMethod, isAutoAsrSchool],
+  );
 
-  const handleToggleAutoCalcMethod = useCallback((val: boolean) => {
-    setIsAutoCalcMethod(val);
-    if (val) {
-      setCalcMethod(detectCalcMethodByLocation(cityLat, cityLon));
-    }
-  }, [cityLat, cityLon]);
+  const handleToggleAutoCalcMethod = useCallback(
+    (val: boolean) => {
+      setIsAutoCalcMethod(val);
+      if (val) {
+        setCalcMethod(detectCalcMethodByLocation(cityLat, cityLon));
+      }
+    },
+    [cityLat, cityLon],
+  );
 
-  const handleToggleAutoAsrSchool = useCallback((val: boolean) => {
-    setIsAutoAsrSchool(val);
-    if (val) {
-      setAsrSchool(detectAsrSchoolByLocation(cityLat, cityLon));
-    }
-  }, [cityLat, cityLon]);
+  const handleToggleAutoAsrSchool = useCallback(
+    (val: boolean) => {
+      setIsAutoAsrSchool(val);
+      if (val) {
+        setAsrSchool(detectAsrSchoolByLocation(cityLat, cityLon));
+      }
+    },
+    [cityLat, cityLon],
+  );
 
   const handleRetryGPS = useCallback(() => {
     if (navigator.geolocation) {
@@ -504,22 +490,26 @@ export default function App() {
           let placeName = "موقعك الحالي";
           try {
             const [osmRes, arcgisRes] = await Promise.allSettled([
-              fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=10&addressdetails=1&accept-language=ar`),
-              fetch(`https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/reverseGeocode?f=json&location=${lon},${lat}&langCode=ar`)
+              fetch(
+                `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=10&addressdetails=1&accept-language=ar`,
+              ),
+              fetch(
+                `https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/reverseGeocode?f=json&location=${lon},${lat}&langCode=ar`,
+              ),
             ]);
 
             let foundName = null;
 
-            if (arcgisRes.status === 'fulfilled') {
+            if (arcgisRes.status === "fulfilled") {
               try {
                 const data = await arcgisRes.value.json();
                 if (data && data.address && data.address.Match_addr) {
-                  foundName = data.address.Match_addr.split(',')[0];
+                  foundName = data.address.Match_addr.split(",")[0];
                 }
               } catch (e) {}
             }
 
-            if (!foundName && osmRes.status === 'fulfilled') {
+            if (!foundName && osmRes.status === "fulfilled") {
               try {
                 const data = await osmRes.value.json();
                 if (data && data.name) {
@@ -534,7 +524,7 @@ export default function App() {
           } catch (e) {
             console.warn("Reverse geocode error:", e);
           }
-          
+
           handleCitySelected(placeName, lat, lon);
         },
         (error) => {
@@ -543,9 +533,11 @@ export default function App() {
           // Optional: we can show a toast here to notify that auto location failed,
           // but we won't reset the location or forcefully show the dialog if they already have a location
           // unless they literally have 'جاري تحديد الموقع...'
-          setCityName((prev) => prev === "جاري تحديد الموقع..." ? "القاهرة، مصر" : prev);
+          setCityName((prev) =>
+            prev === "جاري تحديد الموقع..." ? "القاهرة، مصر" : prev,
+          );
         },
-        { timeout: 8000, enableHighAccuracy: false }
+        { timeout: 8000, enableHighAccuracy: false },
       );
     }
   }, [handleCitySelected]);
@@ -584,15 +576,24 @@ export default function App() {
   }, [isAutoAsrSchool]);
 
   useEffect(() => {
-    localStorage.setItem("app_isPrayerReminderEnabled", isPrayerReminderEnabled.toString());
+    localStorage.setItem(
+      "app_isPrayerReminderEnabled",
+      isPrayerReminderEnabled.toString(),
+    );
   }, [isPrayerReminderEnabled]);
 
   useEffect(() => {
-    localStorage.setItem("app_isPrePrayerReminderEnabled", isPrePrayerReminderEnabled.toString());
+    localStorage.setItem(
+      "app_isPrePrayerReminderEnabled",
+      isPrePrayerReminderEnabled.toString(),
+    );
   }, [isPrePrayerReminderEnabled]);
 
   useEffect(() => {
-    localStorage.setItem("app_isMulkReminderEnabled", isMulkReminderEnabled.toString());
+    localStorage.setItem(
+      "app_isMulkReminderEnabled",
+      isMulkReminderEnabled.toString(),
+    );
   }, [isMulkReminderEnabled]);
 
   useEffect(() => {
@@ -600,17 +601,23 @@ export default function App() {
   }, [mulkReminderTime]);
 
   useEffect(() => {
-    localStorage.setItem("app_isBaqarahReminderEnabled", isBaqarahReminderEnabled.toString());
+    localStorage.setItem(
+      "app_isBaqarahReminderEnabled",
+      isBaqarahReminderEnabled.toString(),
+    );
   }, [isBaqarahReminderEnabled]);
 
   useEffect(() => {
     localStorage.setItem("app_baqarahReminderTime", baqarahReminderTime);
   }, [baqarahReminderTime]);
 
-  const handleOpenAzkarCounter = useCallback((type: "morning" | "evening" | "sleep" | "post_prayer") => {
-    setAzkarCounterType(type);
-    setShowAzkarCounter(true);
-  }, []);
+  const handleOpenAzkarCounter = useCallback(
+    (type: "morning" | "evening" | "sleep" | "post_prayer") => {
+      setAzkarCounterType(type);
+      setShowAzkarCounter(true);
+    },
+    [],
+  );
 
   const handleOpenHisnCategory = useCallback((category: string) => {
     setHisnCategory(category);
@@ -638,9 +645,7 @@ export default function App() {
   return (
     <div dir="rtl" className="min-h-screen bg-[#ece7de] text-[#2b1a10]">
       {/* ── Splash Screen ── */}
-      {showSplash && (
-        <SplashScreen onComplete={() => setShowSplash(false)} />
-      )}
+      {showSplash && <SplashScreen onComplete={() => setShowSplash(false)} />}
 
       {/* ── Azkar Counter Overlay (full screen) ── */}
       {showAzkarCounter && (
@@ -653,9 +658,7 @@ export default function App() {
 
       {/* ── Asma Al-Husna Overlay (full screen) ── */}
       {showAsmaAlHusna && (
-        <AsmaAlHusnaScreen
-          onClose={() => setShowAsmaAlHusna(false)}
-        />
+        <AsmaAlHusnaScreen onClose={() => setShowAsmaAlHusna(false)} />
       )}
 
       {/* ── Location Dialog Overlay ── */}
@@ -680,9 +683,17 @@ export default function App() {
       {/* ── Screens Container ── */}
       <div className="relative w-full min-h-screen">
         {/* TAB: MAIN (Prayer Screen) */}
-        <div className={activeTab === "main" && !showAzkarCounter ? "block" : "hidden"}>
+        <div
+          className={
+            activeTab === "main" && !showAzkarCounter ? "block" : "hidden"
+          }
+        >
           <section className="relative isolate min-h-[72vh] overflow-hidden">
-            <img src={state.background} alt={`خلفية ${state.current.name}`} className="hero-image absolute inset-0 h-full w-full object-cover pointer-events-none -z-10 will-change-transform [transform:translateZ(0)]" />
+            <img
+              src={state.background}
+              alt={`خلفية ${state.current.name}`}
+              className="hero-image absolute inset-0 h-full w-full object-cover pointer-events-none -z-10 will-change-transform [transform:translateZ(0)]"
+            />
             <div className="absolute inset-0 bg-gradient-to-b from-[#180d07]/65 via-[#2a170f]/30 to-[#ece7de] pointer-events-none -z-10 will-change-transform [transform:translateZ(0)]" />
 
             <div className="relative mx-auto w-full max-w-[390px] px-4 pb-7 pt-6">
@@ -707,18 +718,22 @@ export default function App() {
 
                     {/* Sakinah text in glassmorphic capsule */}
                     <div className="pointer-events-auto cut-crystal-capsule px-6 h-10 rounded-full shadow-md flex items-center justify-center text-[#2b1a10]">
-                      <span className="text-[17px] font-display font-black leading-none pt-[1px]">سَكِينَة</span>
+                      <span className="text-[17px] font-display font-black leading-none pt-[1px]">
+                        سَكِينَة
+                      </span>
                     </div>
                   </motion.div>
                 )}
               </AnimatePresence>
 
-              <header 
+              <header
                 className="mb-8 flex items-center justify-between text-[#fff9f1] transition-all duration-300 ease-in-out"
-                style={{ 
-                  opacity: isScrolled ? 0 : 1, 
-                  pointerEvents: isScrolled ? "none" : "auto", 
-                  transform: isScrolled ? "translateY(-10px) scale(0.95)" : "translateY(0) scale(1)" 
+                style={{
+                  opacity: isScrolled ? 0 : 1,
+                  pointerEvents: isScrolled ? "none" : "auto",
+                  transform: isScrolled
+                    ? "translateY(-10px) scale(0.95)"
+                    : "translateY(0) scale(1)",
                 }}
               >
                 <button
@@ -729,8 +744,12 @@ export default function App() {
                   <SettingsIcon />
                 </button>
                 <div className="text-left">
-                  <p className="text-[10px] tracking-[0.24em] text-white/70">SAKINAH</p>
-                  <h1 className="text-[29px] font-display font-black leading-none">سَكِينَة</h1>
+                  <p className="text-[10px] tracking-[0.24em] text-white/70">
+                    SAKINAH
+                  </p>
+                  <h1 className="text-[29px] font-display font-black leading-none">
+                    سَكِينَة
+                  </h1>
                 </div>
               </header>
 
@@ -744,7 +763,14 @@ export default function App() {
                     >
                       <LocationPin />
                       <span>{cityName}</span>
-                      <svg viewBox="0 0 24 24" className="h-3 w-3 opacity-70" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                      <svg
+                        viewBox="0 0 24 24"
+                        className="h-3 w-3 opacity-70"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                      >
                         <path d="M6 9L12 15L18 9" />
                       </svg>
                     </button>
@@ -753,11 +779,15 @@ export default function App() {
 
                 <div className="mt-14 mb-2 flex flex-col items-center justify-center text-center">
                   <div className="flex flex-col items-center max-w-[340px] space-y-3">
-                    <p 
+                    <p
                       className={`leading-relaxed drop-shadow-sm ${state.reflection.isQuran ? "text-[18px] text-[#f4ecd8] font-medium font-serif" : "text-[15px] text-white/90 font-bold"}`}
-                      style={state.reflection.isQuran ? { lineHeight: '1.7' } : {}}
+                      style={
+                        state.reflection.isQuran ? { lineHeight: "1.7" } : {}
+                      }
                     >
-                      {state.reflection.isQuran ? `﴿ ${state.reflection.text} ﴾` : `« ${state.reflection.text} »`}
+                      {state.reflection.isQuran
+                        ? `﴿ ${state.reflection.text} ﴾`
+                        : `« ${state.reflection.text} »`}
                     </p>
                     <p className="text-[10px] font-bold text-white/80 tracking-wide bg-black/20 px-3 py-1 rounded-full backdrop-blur-sm border border-white/10">
                       {state.reflection.source}
@@ -785,24 +815,61 @@ export default function App() {
                   <div className="relative overflow-hidden rounded-[28px] cut-crystal-satin p-5 shadow-md">
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className="text-[11px] font-bold text-[#7f6a55] mb-1">الصلاة الحالية</p>
-                        <p className="text-[28px] font-display font-bold leading-none text-[#2b1a10] tracking-tight">{state.current.name}</p>
-                        <p className="mt-1.5 text-[11px] font-bold text-[#b88a4f]">التالية: {state.next.name}</p>
+                        <p className="text-[11px] font-bold text-[#7f6a55] mb-1">
+                          الصلاة الحالية
+                        </p>
+                        <p className="text-[28px] font-display font-bold leading-none text-[#2b1a10] tracking-tight">
+                          {state.current.name}
+                        </p>
+                        <p className="mt-1.5 text-[11px] font-bold text-[#b88a4f]">
+                          التالية: {state.next.name}
+                        </p>
                       </div>
                       <div className="relative h-20 w-20 shrink-0 drop-shadow-sm">
-                        <svg className="h-full w-full -rotate-90" viewBox="0 0 100 100" role="img" aria-label="مؤشر مرور الوقت">
-                          <circle cx="50" cy="50" r={ringRadius} stroke="#e8dfd4" strokeWidth="6" fill="none" />
-                          <circle cx="50" cy="50" r={ringRadius} stroke="#2b1a10" strokeWidth="6" strokeLinecap="round" fill="none" strokeDasharray={ringLength} strokeDashoffset={ringOffset} className="ring-motion transition-all duration-1000 ease-in-out" />
+                        <svg
+                          className="h-full w-full -rotate-90"
+                          viewBox="0 0 100 100"
+                          role="img"
+                          aria-label="مؤشر مرور الوقت"
+                        >
+                          <circle
+                            cx="50"
+                            cy="50"
+                            r={ringRadius}
+                            stroke="#e8dfd4"
+                            strokeWidth="6"
+                            fill="none"
+                          />
+                          <circle
+                            cx="50"
+                            cy="50"
+                            r={ringRadius}
+                            stroke="#2b1a10"
+                            strokeWidth="6"
+                            strokeLinecap="round"
+                            fill="none"
+                            strokeDasharray={ringLength}
+                            strokeDashoffset={ringOffset}
+                            className="ring-motion transition-all duration-1000 ease-in-out"
+                          />
                         </svg>
                         <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-[#2b1a10] mt-0.5">
-                          <p className="text-[9px] font-bold text-[#7f6a55] mb-0.5">متبقي</p>
-                          <p className="text-[11px] font-bold tabular-nums tracking-tight">{state.countdownLabel}</p>
+                          <p className="text-[9px] font-bold text-[#7f6a55] mb-0.5">
+                            متبقي
+                          </p>
+                          <p className="text-[11px] font-bold tabular-nums tracking-tight">
+                            {state.countdownLabel}
+                          </p>
                         </div>
                       </div>
                     </div>
                     <div className="mt-4 border-t border-[#e6dccf]/60 pt-3 flex items-center justify-between text-[11px]">
-                      <p className="font-bold text-[#7f6a55]">{state.gregorianDate}</p>
-                      <p className="font-bold text-[#2b1a10]">{state.hijriDate}</p>
+                      <p className="font-bold text-[#7f6a55]">
+                        {state.gregorianDate}
+                      </p>
+                      <p className="font-bold text-[#2b1a10]">
+                        {state.hijriDate}
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -817,27 +884,43 @@ export default function App() {
                   onClick={() => {
                     setCurrentSlide(0);
                     if (containerRef.current) {
-                       const target = containerRef.current.children[0] as HTMLElement;
-                       target.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                      const target = containerRef.current
+                        .children[0] as HTMLElement;
+                      target.scrollIntoView({
+                        behavior: "smooth",
+                        block: "nearest",
+                        inline: "center",
+                      });
                     }
                   }}
-                  className={`h-1.5 rounded-full transition-all duration-300 ${currentSlide === 0 ? "w-6 bg-[#2b1a10]" : "w-1.5 bg-[#c2b5a3] hover:bg-[#a89680]"}`} aria-label="البطاقة الأولى — الصلاة الحالية" />
+                  className={`h-1.5 rounded-full transition-all duration-300 ${currentSlide === 0 ? "w-6 bg-[#2b1a10]" : "w-1.5 bg-[#c2b5a3] hover:bg-[#a89680]"}`}
+                  aria-label="البطاقة الأولى — الصلاة الحالية"
+                />
                 <button
                   onClick={() => {
                     setCurrentSlide(1);
                     if (containerRef.current) {
-                       const target = containerRef.current.children[1] as HTMLElement;
-                       target.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                      const target = containerRef.current
+                        .children[1] as HTMLElement;
+                      target.scrollIntoView({
+                        behavior: "smooth",
+                        block: "nearest",
+                        inline: "center",
+                      });
                     }
                   }}
-                  className={`h-1.5 rounded-full transition-all duration-300 ${currentSlide === 1 ? "w-6 bg-[#2b1a10]" : "w-1.5 bg-[#c2b5a3] hover:bg-[#a89680]"}`} aria-label="البطاقة الثانية — حديث اليوم" />
+                  className={`h-1.5 rounded-full transition-all duration-300 ${currentSlide === 1 ? "w-6 bg-[#2b1a10]" : "w-1.5 bg-[#c2b5a3] hover:bg-[#a89680]"}`}
+                  aria-label="البطاقة الثانية — حديث اليوم"
+                />
               </div>
             </div>
           </section>
 
           <section className="mx-auto w-full max-w-[390px] px-4 pb-24 pt-5">
             <div className="mb-4 flex items-center justify-between">
-              <h3 className="text-[26px] font-display font-bold text-[#2b1a10]">مواقيت اليوم</h3>
+              <h3 className="text-[26px] font-display font-bold text-[#2b1a10]">
+                مواقيت اليوم
+              </h3>
               <span className="text-[11.5px] font-bold text-[#7f6a55] bg-white/60 backdrop-blur-md border border-[#e6dccf] px-3.5 py-1 rounded-full shadow-sm">
                 {cityName || "الموقع الافتراضي"}
               </span>
@@ -859,7 +942,9 @@ export default function App() {
                   >
                     {/* Right Column: Prayer Name */}
                     <div className="w-1/3 flex items-center justify-start">
-                      <span className={`text-[15px] transition-colors ${isHighlighted ? 'text-[#b88a4f] font-black' : 'text-[#2b1a10]'}`}>
+                      <span
+                        className={`text-[15px] transition-colors ${isHighlighted ? "text-[#b88a4f] font-black" : "text-[#2b1a10]"}`}
+                      >
                         {prayer.name}
                       </span>
                     </div>
@@ -874,16 +959,24 @@ export default function App() {
                         noBg={true}
                         onClick={(e) => {
                           e.stopPropagation();
-                          setEditingPrayer({ id: prayer.key, name: prayer.name });
+                          setEditingPrayer({
+                            id: prayer.key,
+                            name: prayer.name,
+                          });
                         }}
                       />
                     </div>
 
                     {/* Left Column: Time Display */}
                     <div className="w-1/3 flex items-center justify-end">
-                      <p className={`text-[15px] font-bold tabular-nums tracking-tight transition-colors ${isHighlighted ? 'text-[#b88a4f]' : 'text-[#2b1a10]'}`} dir="rtl">
+                      <p
+                        className={`text-[15px] font-bold tabular-nums tracking-tight transition-colors ${isHighlighted ? "text-[#b88a4f]" : "text-[#2b1a10]"}`}
+                        dir="rtl"
+                      >
                         {prayer.time}
-                        <span className={`mr-1 text-[11px] font-bold ${isHighlighted ? 'text-[#b88a4f]' : 'text-[#7f6a55]'}`}>
+                        <span
+                          className={`mr-1 text-[11px] font-bold ${isHighlighted ? "text-[#b88a4f]" : "text-[#7f6a55]"}`}
+                        >
                           {prayer.meridiem}
                         </span>
                       </p>
@@ -895,12 +988,17 @@ export default function App() {
 
             {/* Collapsible Separator with Line & Text Directly on the Background */}
             <div className="relative flex items-center justify-center my-6">
-              <div className="absolute inset-0 flex items-center" aria-hidden="true">
+              <div
+                className="absolute inset-0 flex items-center"
+                aria-hidden="true"
+              >
                 <div className="w-full border-t border-[#e6dccf]/70"></div>
               </div>
               <button
                 type="button"
-                onClick={() => setIsSecondaryTimesExpanded(!isSecondaryTimesExpanded)}
+                onClick={() =>
+                  setIsSecondaryTimesExpanded(!isSecondaryTimesExpanded)
+                }
                 className="relative flex items-center gap-1.5 bg-[#ece7de] px-4 text-[#7f6a55] hover:text-[#2b1a10] transition-colors cursor-pointer text-[13px] font-bold select-none focus:outline-none"
               >
                 <span>أوقات أخرى</span>
@@ -934,7 +1032,9 @@ export default function App() {
 
                     {/* Row 2: Midnight */}
                     <div className="flex items-center justify-between">
-                      <span className="text-[14.5px] font-bold">منتصف الليل</span>
+                      <span className="text-[14.5px] font-bold">
+                        منتصف الليل
+                      </span>
                       <span className="text-[14.5px] font-bold tabular-nums tracking-tight text-[#b88a4f]">
                         {secondaryTimes.midnight}
                       </span>
@@ -942,7 +1042,9 @@ export default function App() {
 
                     {/* Row 3: Last third */}
                     <div className="flex items-center justify-between">
-                      <span className="text-[14.5px] font-bold">الثلث الأخير من الليل</span>
+                      <span className="text-[14.5px] font-bold">
+                        الثلث الأخير من الليل
+                      </span>
                       <span className="text-[14.5px] font-bold tabular-nums tracking-tight text-[#b88a4f]">
                         {secondaryTimes.tahajjud}
                       </span>
@@ -955,7 +1057,11 @@ export default function App() {
         </div>
 
         {/* TAB: AZKAR */}
-        <div className={activeTab === "azkar" && !showAzkarCounter ? "block" : "hidden"}>
+        <div
+          className={
+            activeTab === "azkar" && !showAzkarCounter ? "block" : "hidden"
+          }
+        >
           <AzkarTabScreen
             onOpenAzkarCounter={handleOpenAzkarCounter}
             onOpenHisnCategory={handleOpenHisnCategory}
@@ -964,17 +1070,25 @@ export default function App() {
         </div>
 
         {/* TAB: QURAN */}
-        <div className={activeTab === "quran" && !showAzkarCounter ? "block relative w-full h-full min-h-screen" : "hidden"}>
-          <QuranTabScreen onBack={handleBackToMain} onHideNavChange={setQuranHideNav} />
-        </div>
-
-        {/* TAB: SAKEENAH AI */}
-        <div className={activeTab === "sakeenah-ai" && !showAzkarCounter ? "block relative w-full h-full min-h-screen" : "hidden"}>
-          <SakeenahAIScreen onBack={handleBackToMain} />
+        <div
+          className={
+            activeTab === "quran" && !showAzkarCounter
+              ? "block relative w-full h-full min-h-screen"
+              : "hidden"
+          }
+        >
+          <QuranTabScreen
+            onBack={handleBackToMain}
+            onHideNavChange={setQuranHideNav}
+          />
         </div>
 
         {/* TAB: SETTINGS */}
-        <div className={activeTab === "settings" && !showAzkarCounter ? "block" : "hidden"}>
+        <div
+          className={
+            activeTab === "settings" && !showAzkarCounter ? "block" : "hidden"
+          }
+        >
           <SettingsScreen
             cityName={cityName}
             cityLat={cityLat}
@@ -995,7 +1109,7 @@ export default function App() {
             onTogglePrePrayerReminder={setIsPrePrayerReminderEnabled}
             onChangeLocation={handleChangeLocation}
             onBack={handleBackToMain}
-            
+
             // New props
             isMulkReminderEnabled={isMulkReminderEnabled}
             onToggleMulkReminder={setIsMulkReminderEnabled}
@@ -1012,57 +1126,80 @@ export default function App() {
       {/* ═══════════════════════════════════════════════════════════════
           FLOATING BOTTOM NAVIGATION
           ═══════════════════════════════════════════════════════════════ */}
-      {!showAzkarCounter && !quranHideNav && !showAsmaAlHusna && activeTab !== "settings" && (
-        <nav className="fixed inset-x-0 bottom-6 z-40 flex justify-center pointer-events-none">
-          <div className="pointer-events-auto flex items-center gap-1 rounded-[32px] cut-crystal-capsule px-1.5 py-1.5 shadow-lg">
-            {[
-              { id: "main", label: "الرئيسية", icon: <HomeIcon /> },
-              { id: "quran", label: "القرآن", icon: <BookOpenText className="h-[17px] w-[17px] text-current" strokeWidth={2} /> },
-              { id: "azkar", label: "الأذكار", icon: <AdhkarIcon /> },
-              { id: "sakeenah-ai", label: "سكينة AI", icon: <Sparkles className="h-[17px] w-[17px] text-current" strokeWidth={2} /> },
-            ].map((tab) => {
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => {
-                    startTransition(() => {
-                      setActiveTab(tab.id as TabType);
-                    });
-                  }}
-                  className={`relative flex items-center gap-2 rounded-[24px] px-5 py-2 transition-colors duration-200 ${
-                    isActive ? "text-[#2b1a10]" : "text-[#7f6a55] hover:bg-[#2b1a10]/5"
-                  }`}
-                >
-                  {isActive && (
-                    <motion.div
-                      layoutId="activeTabIndicator"
-                      className="absolute inset-0 rounded-[24px] bg-[#2b1a10]/10 shadow-inner"
-                      transition={{ type: "spring", stiffness: 400, damping: 30 }}
+      {!showAzkarCounter &&
+        !quranHideNav &&
+        !showAsmaAlHusna &&
+        activeTab !== "settings" && (
+          <nav className="fixed inset-x-0 bottom-6 z-40 flex justify-center pointer-events-none">
+            <div className="pointer-events-auto flex items-center gap-1 rounded-[32px] cut-crystal-capsule px-1.5 py-1.5 shadow-lg">
+              {[
+                { id: "main", label: "الرئيسية", icon: <HomeIcon /> },
+                {
+                  id: "quran",
+                  label: "القرآن",
+                  icon: (
+                    <BookOpenText
+                      className="h-[17px] w-[17px] text-current"
+                      strokeWidth={2}
                     />
-                  )}
-                  <span className="relative z-10 flex items-center justify-center">
-                    {tab.icon}
-                  </span>
-                  <AnimatePresence mode="popLayout">
+                  ),
+                },
+                { id: "azkar", label: "الأذكار", icon: <AdhkarIcon /> },
+              ].map((tab) => {
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    onClick={() => {
+                      startTransition(() => {
+                        setActiveTab(tab.id as TabType);
+                      });
+                    }}
+                    className={`relative flex items-center gap-2 rounded-[24px] px-5 py-2 transition-colors duration-200 ${
+                      isActive
+                        ? "text-[#2b1a10]"
+                        : "text-[#7f6a55] hover:bg-[#2b1a10]/5"
+                    }`}
+                  >
                     {isActive && (
                       <motion.div
-                        initial={{ opacity: 0, width: 0 }}
-                        animate={{ opacity: 1, width: "auto" }}
-                        exit={{ opacity: 0, width: 0 }}
-                        transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                        className="relative z-10 overflow-hidden flex items-center"
-                      >
-                        <span className="text-[13px] font-bold whitespace-nowrap pl-1">{tab.label}</span>
-                      </motion.div>
+                        layoutId="activeTabIndicator"
+                        className="absolute inset-0 rounded-[24px] bg-[#2b1a10]/10 shadow-inner"
+                        transition={{
+                          type: "spring",
+                          stiffness: 400,
+                          damping: 30,
+                        }}
+                      />
                     )}
-                  </AnimatePresence>
-                </button>
-              );
-            })}
-          </div>
-        </nav>
-      )}
+                    <span className="relative z-10 flex items-center justify-center">
+                      {tab.icon}
+                    </span>
+                    <AnimatePresence mode="popLayout">
+                      {isActive && (
+                        <motion.div
+                          initial={{ opacity: 0, width: 0 }}
+                          animate={{ opacity: 1, width: "auto" }}
+                          exit={{ opacity: 0, width: 0 }}
+                          transition={{
+                            type: "spring",
+                            stiffness: 400,
+                            damping: 30,
+                          }}
+                          className="relative z-10 overflow-hidden flex items-center"
+                        >
+                          <span className="text-[13px] font-bold whitespace-nowrap pl-1">
+                            {tab.label}
+                          </span>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </button>
+                );
+              })}
+            </div>
+          </nav>
+        )}
 
       {/* ── PRAYER SETTINGS SCREEN OVERLAY ── */}
       <AnimatePresence>
@@ -1079,11 +1216,15 @@ export default function App() {
               prayerDisplayName={editingPrayer.name}
               onClose={() => setEditingPrayer(null)}
               onSave={(pref) => {
-                setPrayerSettingsRefreshTrigger(prev => prev + 1);
+                setPrayerSettingsRefreshTrigger((prev) => prev + 1);
               }}
-              fajrDate={prayerSchedule.find(p => p.key === "fajr")?.date}
-              sunriseDate={prayerSchedule.find(p => p.key === "sunrise")?.date}
-              maghribDate={prayerSchedule.find(p => p.key === "maghrib")?.date}
+              fajrDate={prayerSchedule.find((p) => p.key === "fajr")?.date}
+              sunriseDate={
+                prayerSchedule.find((p) => p.key === "sunrise")?.date
+              }
+              maghribDate={
+                prayerSchedule.find((p) => p.key === "maghrib")?.date
+              }
             />
           </motion.div>
         )}

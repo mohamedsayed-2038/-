@@ -10,13 +10,36 @@ export const backgrounds: Record<PrayerKey, string> = {
   isha: "./images/prayers/isha.jpg",
 };
 
-export const prayerReflections: Record<PrayerKey, { text: string; source: string; isQuran: boolean }> = {
-  fajr: { text: "وَقُرْآنَ الْفَجْرِ ۖ إِنَّ قُرْآنَ الْفَجْرِ كَانَ مَشْهُودًا", source: "سورة الإسراء 78", isQuran: true },
-  sunrise: { text: "مَن صَلَّى الصُّبْحَ فَهُوَ فِي ذِمَّةِ اللَّهِ", source: "رواه مسلم", isQuran: false },
+export const prayerReflections: Record<
+  PrayerKey,
+  { text: string; source: string; isQuran: boolean }
+> = {
+  fajr: {
+    text: "وَقُرْآنَ الْفَجْرِ ۖ إِنَّ قُرْآنَ الْفَجْرِ كَانَ مَشْهُودًا",
+    source: "سورة الإسراء 78",
+    isQuran: true,
+  },
+  sunrise: {
+    text: "مَن صَلَّى الصُّبْحَ فَهُوَ فِي ذِمَّةِ اللَّهِ",
+    source: "رواه مسلم",
+    isQuran: false,
+  },
   dhuhr: { text: "الصَّلَاةُ نُورٌ", source: "رواه مسلم", isQuran: false },
-  asr: { text: "حَافِظُوا عَلَى الصَّلَوَاتِ وَالصَّلَاةِ الْوُسْطَىٰ", source: "سورة البقرة 238", isQuran: true },
-  maghrib: { text: "أَقِمِ الصَّلَاةَ لِدُلُوكِ الشَّمْسِ إِلَىٰ غَسَقِ اللَّيْلِ", source: "سورة الإسراء 78", isQuran: true },
-  isha: { text: "وَمِنَ اللَّيْلِ فَسَبِّحْهُ وَأَدْبَارَ السُّجُودِ", source: "سورة ق 40", isQuran: true },
+  asr: {
+    text: "حَافِظُوا عَلَى الصَّلَوَاتِ وَالصَّلَاةِ الْوُسْطَىٰ",
+    source: "سورة البقرة 238",
+    isQuran: true,
+  },
+  maghrib: {
+    text: "أَقِمِ الصَّلَاةَ لِدُلُوكِ الشَّمْسِ إِلَىٰ غَسَقِ اللَّيْلِ",
+    source: "سورة الإسراء 78",
+    isQuran: true,
+  },
+  isha: {
+    text: "وَمِنَ اللَّيْلِ فَسَبِّحْهُ وَأَدْبَارَ السُّجُودِ",
+    source: "سورة ق 40",
+    isQuran: true,
+  },
 };
 
 export const calcMethodLabels: Record<CalculationMethod, string> = {

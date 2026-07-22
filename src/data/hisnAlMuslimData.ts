@@ -17,7 +17,7 @@ const hisnItems: HisnItem[] = [];
 rawHisnData.forEach((catObj: any) => {
   catObj.array.forEach((item: any) => {
     hisnItems.push({
-      id: parseInt(catObj.id + '' + item.id),
+      id: parseInt(catObj.id + "" + item.id),
       category: catObj.category,
       text: item.text,
       count: item.count || 1,
@@ -33,8 +33,8 @@ export const hisnAlMuslimData = {
   getCategoriesWithCount(): [HisnCategory, number][] {
     const categories: [HisnCategory, number][] = [];
     rawHisnData.forEach((catObj: any) => {
-        categories.push([catObj.category, catObj.array.length]);
+      categories.push([catObj.category, catObj.array.length]);
     });
     return categories;
-  }
+  },
 };

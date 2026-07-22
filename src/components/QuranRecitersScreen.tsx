@@ -1,16 +1,16 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { 
-  ChevronLeft, 
-  ChevronRight, 
-  Check, 
-  Search, 
-  X, 
-  SlidersHorizontal, 
-  FileText, 
+import {
+  ChevronLeft,
+  ChevronRight,
+  Check,
+  Search,
+  X,
+  SlidersHorizontal,
+  FileText,
   BookOpen,
   ChevronsUpDown,
-  ChevronDown
+  ChevronDown,
 } from "lucide-react";
 import type { Reciter, Moshaf } from "@/types/quran";
 import QuranLiveBroadcast from "./QuranLiveBroadcast";
@@ -28,9 +28,10 @@ const FALLBACK_RECITERS: Reciter[] = [
         name: "حفص عن عاصم - مرتل",
         server: "https://server8.mp3quran.net/afs/",
         surah_total: 114,
-        surah_list: "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"
-      }
-    ]
+        surah_list:
+          "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114",
+      },
+    ],
   },
   {
     id: 118,
@@ -42,9 +43,10 @@ const FALLBACK_RECITERS: Reciter[] = [
         name: "حفص عن عاصم - مرتل",
         server: "https://server12.mp3quran.net/maher/",
         surah_total: 114,
-        surah_list: "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"
-      }
-    ]
+        surah_list:
+          "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114",
+      },
+    ],
   },
   {
     id: 54,
@@ -56,9 +58,10 @@ const FALLBACK_RECITERS: Reciter[] = [
         name: "حفص عن عاصم - مرتل",
         server: "https://server7.mp3quran.net/basit/",
         surah_total: 114,
-        surah_list: "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"
-      }
-    ]
+        surah_list:
+          "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114",
+      },
+    ],
   },
   {
     id: 86,
@@ -70,9 +73,10 @@ const FALLBACK_RECITERS: Reciter[] = [
         name: "حفص عن عاصم - مرتل",
         server: "https://server10.mp3quran.net/minsh/",
         surah_total: 114,
-        surah_list: "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"
-      }
-    ]
+        surah_list:
+          "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114",
+      },
+    ],
   },
   {
     id: 74,
@@ -84,9 +88,10 @@ const FALLBACK_RECITERS: Reciter[] = [
         name: "حفص عن عاصم - مرتل",
         server: "https://server13.mp3quran.net/husr/",
         surah_total: 114,
-        surah_list: "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"
-      }
-    ]
+        surah_list:
+          "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114",
+      },
+    ],
   },
   {
     id: 110,
@@ -98,9 +103,10 @@ const FALLBACK_RECITERS: Reciter[] = [
         name: "حفص عن عاصم - مرتل",
         server: "https://server11.mp3quran.net/yasser/",
         surah_total: 114,
-        surah_list: "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"
-      }
-    ]
+        surah_list:
+          "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114",
+      },
+    ],
   },
   {
     id: 104,
@@ -112,9 +118,10 @@ const FALLBACK_RECITERS: Reciter[] = [
         name: "حفص عن عاصم - مرتل",
         server: "https://server7.mp3quran.net/s_gmd/",
         surah_total: 114,
-        surah_list: "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"
-      }
-    ]
+        surah_list:
+          "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114",
+      },
+    ],
   },
   {
     id: 53,
@@ -126,9 +133,10 @@ const FALLBACK_RECITERS: Reciter[] = [
         name: "حفص عن عاصم - مرتل",
         server: "https://server11.mp3quran.net/sds/",
         surah_total: 114,
-        surah_list: "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"
-      }
-    ]
+        surah_list:
+          "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114",
+      },
+    ],
   },
   {
     id: 61,
@@ -140,9 +148,10 @@ const FALLBACK_RECITERS: Reciter[] = [
         name: "حفص عن عاصم - مرتل",
         server: "https://server10.mp3quran.net/ajm/",
         surah_total: 114,
-        surah_list: "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"
-      }
-    ]
+        surah_list:
+          "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114",
+      },
+    ],
   },
   {
     id: 98,
@@ -154,9 +163,10 @@ const FALLBACK_RECITERS: Reciter[] = [
         name: "حفص عن عاصم - مرتل",
         server: "https://server8.mp3quran.net/frs_a/",
         surah_total: 114,
-        surah_list: "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"
-      }
-    ]
+        surah_list:
+          "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114",
+      },
+    ],
   },
   {
     id: 1,
@@ -168,9 +178,10 @@ const FALLBACK_RECITERS: Reciter[] = [
         name: "حفص عن عاصم - مرتل",
         server: "https://server6.mp3quran.net/akdr/",
         surah_total: 114,
-        surah_list: "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"
-      }
-    ]
+        surah_list:
+          "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114",
+      },
+    ],
   },
   {
     id: 48,
@@ -182,15 +193,16 @@ const FALLBACK_RECITERS: Reciter[] = [
         name: "حفص عن عاصم - مرتل",
         server: "https://server9.mp3quran.net/sof_g/",
         surah_total: 114,
-        surah_list: "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"
-      }
-    ]
-  }
+        surah_list:
+          "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114",
+      },
+    ],
+  },
 ];
 
 interface Props {
   onSelectReciter: (reciter: Reciter, moshaf: Moshaf) => void;
-  
+
   // Audio Player states for the bottom mini-player
   playingSurahId: number | null;
   isPlaying: boolean;
@@ -208,8 +220,8 @@ interface Props {
   onModeChange?: (mode: "listening" | "reading") => void;
 }
 
-export default function QuranRecitersScreen({ 
-  onSelectReciter, 
+export default function QuranRecitersScreen({
+  onSelectReciter,
   playingSurahId,
   isPlaying,
   onTogglePlay,
@@ -221,15 +233,15 @@ export default function QuranRecitersScreen({
   currentPlayingRadio,
   onPlayRadio,
   onPauseRadio,
-  onModeChange
+  onModeChange,
 }: Props) {
   const [reciters, setReciters] = useState<Reciter[]>(FALLBACK_RECITERS);
   const [isLoading, setIsLoading] = useState(true);
-  
+
   // Search state
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearchActive, setIsSearchActive] = useState(false);
-  
+
   // Filter state
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -247,7 +259,9 @@ export default function QuranRecitersScreen({
   useEffect(() => {
     const fetchReciters = async () => {
       try {
-        const res = await fetch("https://www.mp3quran.net/api/v3/reciters?language=ar");
+        const res = await fetch(
+          "https://www.mp3quran.net/api/v3/reciters?language=ar",
+        );
         const data = await res.json();
         if (data && Array.isArray(data.reciters)) {
           setReciters(data.reciters);
@@ -268,11 +282,11 @@ export default function QuranRecitersScreen({
     const options = new Set<string>();
     options.add("الكل");
     options.add("عرض القراء الذين لديهم توقيت فقط");
-    
+
     // Add popular narrations explicitly
     options.add("حفص عن عاصم");
     options.add("ورش عن نافع");
-    
+
     reciters.forEach((r) => {
       r.moshaf.forEach((m) => {
         options.add(m.name);
@@ -290,10 +304,20 @@ export default function QuranRecitersScreen({
 
     if (selectedFilter !== "الكل") {
       if (selectedFilter === "عرض القراء الذين لديهم توقيت فقط") {
-        const famousWithTiming = ["إبراهيم الأخضر", "محمد صديق المنشاوي", "محمود خليل الحصري", "ماهر المعيقلي", "مشاري العفاسي"];
-        result = result.filter((r) => famousWithTiming.some(name => r.name.includes(name)));
+        const famousWithTiming = [
+          "إبراهيم الأخضر",
+          "محمد صديق المنشاوي",
+          "محمود خليل الحصري",
+          "ماهر المعيقلي",
+          "مشاري العفاسي",
+        ];
+        result = result.filter((r) =>
+          famousWithTiming.some((name) => r.name.includes(name)),
+        );
       } else {
-        result = result.filter((r) => r.moshaf.some((m) => m.name.includes(selectedFilter)));
+        result = result.filter((r) =>
+          r.moshaf.some((m) => m.name.includes(selectedFilter)),
+        );
       }
     }
 
@@ -309,7 +333,10 @@ export default function QuranRecitersScreen({
   };
 
   return (
-    <div className="min-h-screen bg-[#ece7de] text-[#2b1a10] flex flex-col font-sans relative overflow-hidden" dir="rtl">
+    <div
+      className="min-h-screen bg-[#ece7de] text-[#2b1a10] flex flex-col font-sans relative overflow-hidden"
+      dir="rtl"
+    >
       {/* Background soft ambient shapes */}
       <div className="absolute top-[-20%] right-[-10%] w-[300px] h-[300px] bg-[#b88a4f]/5 rounded-full blur-[120px] pointer-events-none" />
       <div className="absolute bottom-[-10%] left-[-10%] w-[250px] h-[250px] bg-[#deab65]/5 rounded-full blur-[100px] pointer-events-none" />
@@ -322,16 +349,21 @@ export default function QuranRecitersScreen({
             onClick={() => setIsModeDropdownOpen(!isModeDropdownOpen)}
             className="cut-crystal-capsule px-4.5 h-10 rounded-full shadow-md flex items-center justify-center gap-1.5 cursor-pointer transition-all active:scale-[0.97]"
           >
-            <span className="text-[14px] font-bold text-[#2b1a10] whitespace-nowrap pt-0.5">القرآن الكريم</span>
-            <ChevronDown size={14} className={`text-[#b88a4f] transition-transform duration-200 ${isModeDropdownOpen ? "rotate-180" : ""}`} />
+            <span className="text-[14px] font-bold text-[#2b1a10] whitespace-nowrap pt-0.5">
+              القرآن الكريم
+            </span>
+            <ChevronDown
+              size={14}
+              className={`text-[#b88a4f] transition-transform duration-200 ${isModeDropdownOpen ? "rotate-180" : ""}`}
+            />
           </button>
 
           {/* Mode Dropdown */}
           <AnimatePresence>
             {isModeDropdownOpen && (
               <>
-                <div 
-                  className="fixed inset-0 z-30 cursor-default" 
+                <div
+                  className="fixed inset-0 z-30 cursor-default"
                   onClick={() => setIsModeDropdownOpen(false)}
                 />
                 <motion.div
@@ -348,7 +380,9 @@ export default function QuranRecitersScreen({
                     }}
                     className="w-full flex items-center justify-between py-2.5 px-4 text-right transition-colors hover:bg-[#e8dfd4]/45 text-[#2b1a10]"
                   >
-                    <span className="text-[13px] font-bold text-[#b88a4f]">الاستماع</span>
+                    <span className="text-[13px] font-bold text-[#b88a4f]">
+                      الاستماع
+                    </span>
                     <Check size={14} className="text-[#b88a4f] shrink-0" />
                   </button>
                   <button
@@ -372,7 +406,11 @@ export default function QuranRecitersScreen({
             onClick={() => setIsDropdownOpen(!isDropdownOpen)}
             className="flex items-center gap-2 cut-crystal-capsule px-4 h-10 rounded-full shadow-md transition-all active:scale-95"
           >
-            <span className="text-[13.5px] text-[#2b1a10] font-bold whitespace-nowrap pt-0.5">{selectedFilter.length > 15 ? selectedFilter.slice(0, 15) + "..." : selectedFilter}</span>
+            <span className="text-[13.5px] text-[#2b1a10] font-bold whitespace-nowrap pt-0.5">
+              {selectedFilter.length > 15
+                ? selectedFilter.slice(0, 15) + "..."
+                : selectedFilter}
+            </span>
             <ChevronsUpDown size={14} className="text-[#b88a4f]" />
           </button>
 
@@ -381,11 +419,11 @@ export default function QuranRecitersScreen({
             {isDropdownOpen && (
               <>
                 {/* Backdrop to close dropdown when clicking outside */}
-                <div 
-                  className="fixed inset-0 z-30 cursor-default" 
+                <div
+                  className="fixed inset-0 z-30 cursor-default"
                   onClick={() => setIsDropdownOpen(false)}
                 />
-                
+
                 <motion.div
                   initial={{ opacity: 0, y: -12, scale: 0.95 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -405,15 +443,22 @@ export default function QuranRecitersScreen({
                           setIsDropdownOpen(false);
                         }}
                         className={`w-full flex items-center justify-between py-2.5 px-3.5 rounded-[16px] transition-all duration-150 text-right ${
-                          selectedFilter === option 
-                            ? "bg-[#b88a4f]/10 text-[#b88a4f]" 
+                          selectedFilter === option
+                            ? "bg-[#b88a4f]/10 text-[#b88a4f]"
                             : "hover:bg-[#e8dfd4]/40 text-[#2b1a10] active:scale-[0.98]"
                         }`}
                       >
-                        <span className={`text-[13.5px] ${selectedFilter === option ? "font-bold" : "font-bold"}`}>
+                        <span
+                          className={`text-[13.5px] ${selectedFilter === option ? "font-bold" : "font-bold"}`}
+                        >
                           {option}
                         </span>
-                        {selectedFilter === option && <Check size={15} className="text-[#b88a4f] shrink-0" />}
+                        {selectedFilter === option && (
+                          <Check
+                            size={15}
+                            className="text-[#b88a4f] shrink-0"
+                          />
+                        )}
                       </button>
                     ))}
                   </div>
@@ -425,7 +470,10 @@ export default function QuranRecitersScreen({
       </div>
 
       {/* Reciters List & Main Scrolling Content */}
-      <div className="flex-1 overflow-y-auto px-6 pb-36 pt-24 hide-scrollbar" dir="rtl">
+      <div
+        className="flex-1 overflow-y-auto px-6 pb-36 pt-24 hide-scrollbar"
+        dir="rtl"
+      >
         {/* Live Quran Broadcast Section */}
         <QuranLiveBroadcast
           audioRef={audioRef}
@@ -438,10 +486,14 @@ export default function QuranRecitersScreen({
         {isLoading && reciters.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-64 gap-3">
             <div className="w-10 h-10 border-4 border-[#b88a4f] border-t-transparent rounded-full animate-spin"></div>
-            <p className="text-[14px] text-[#7f6a55] font-bold">جاري تحميل قائمة القراء...</p>
+            <p className="text-[14px] text-[#7f6a55] font-bold">
+              جاري تحميل قائمة القراء...
+            </p>
           </div>
         ) : filteredReciters.length === 0 ? (
-          <div className="text-center py-20 text-[#7f6a55] font-bold">لا يوجد نتائج متطابقة للبحث</div>
+          <div className="text-center py-20 text-[#7f6a55] font-bold">
+            لا يوجد نتائج متطابقة للبحث
+          </div>
         ) : (
           <div className="space-y-3.5">
             {isLoading && (
@@ -451,9 +503,13 @@ export default function QuranRecitersScreen({
               </div>
             )}
             {filteredReciters.slice(0, visibleCount).map((reciter) => {
-              const displayMoshaf = selectedFilter !== "الكل" && selectedFilter !== "عرض القراء الذين لديهم توقيت فقط"
-                ? reciter.moshaf.find(m => m.name.includes(selectedFilter)) || reciter.moshaf[0]
-                : reciter.moshaf[0];
+              const displayMoshaf =
+                selectedFilter !== "الكل" &&
+                selectedFilter !== "عرض القراء الذين لديهم توقيت فقط"
+                  ? reciter.moshaf.find((m) =>
+                      m.name.includes(selectedFilter),
+                    ) || reciter.moshaf[0]
+                  : reciter.moshaf[0];
 
               const isIbrahim = reciter.name.includes("إبراهيم الأخضر");
               const isMinshawi = reciter.name.includes("المنشاوي");
@@ -462,7 +518,15 @@ export default function QuranRecitersScreen({
               const isAfasy = reciter.name.includes("العفاسي");
 
               const hasTiming = isIbrahim || isMinshawi || isHusary;
-              const narrationsCount = isMinshawi ? 3 : isHusary ? 5 : isAyub ? 2 : isAfasy ? 2 : reciter.moshaf.length;
+              const narrationsCount = isMinshawi
+                ? 3
+                : isHusary
+                  ? 5
+                  : isAyub
+                    ? 2
+                    : isAfasy
+                      ? 2
+                      : reciter.moshaf.length;
 
               return (
                 <button
@@ -487,7 +551,10 @@ export default function QuranRecitersScreen({
                         {/* Display primary narration */}
                         <div className="flex items-center gap-1.5">
                           <FileText size={12} className="text-[#b88a4f]" />
-                          <span>{displayMoshaf.name.replace("مرتل", "").trim()} - مرتل</span>
+                          <span>
+                            {displayMoshaf.name.replace("مرتل", "").trim()} -
+                            مرتل
+                          </span>
                         </div>
 
                         {/* Additional dynamic info */}
@@ -502,7 +569,10 @@ export default function QuranRecitersScreen({
                   </div>
 
                   {/* Left chevron indicating forward action */}
-                  <ChevronLeft size={18} className="text-[#b88a4f] opacity-80 group-hover:opacity-100 group-hover:translate-x-[-2px] transition-all" />
+                  <ChevronLeft
+                    size={18}
+                    className="text-[#b88a4f] opacity-80 group-hover:opacity-100 group-hover:translate-x-[-2px] transition-all"
+                  />
                 </button>
               );
             })}
@@ -514,7 +584,8 @@ export default function QuranRecitersScreen({
                   onClick={() => setVisibleCount((prev) => prev + 45)}
                   className="bg-[#f7f2ea] hover:bg-[#e8dfd4] border border-[#e6dccf] text-[#b88a4f] px-6 py-3 rounded-full text-[14px] font-bold transition-all active:scale-95 shadow-sm font-sans"
                 >
-                  عرض المزيد من القراء ({filteredReciters.length - visibleCount})
+                  عرض المزيد من القراء ({filteredReciters.length - visibleCount}
+                  )
                 </button>
               </div>
             )}
@@ -523,7 +594,10 @@ export default function QuranRecitersScreen({
       </div>
 
       {/* Floating Morphing Search Bar */}
-      <div className="fixed bottom-28 left-6 right-6 z-30 pointer-events-none flex justify-start" dir="ltr">
+      <div
+        className="fixed bottom-28 left-6 right-6 z-30 pointer-events-none flex justify-start"
+        dir="ltr"
+      >
         <motion.div
           animate={{
             width: isSearchActive ? "100%" : 56,
@@ -553,7 +627,10 @@ export default function QuranRecitersScreen({
                   exit={{ rotate: 90, opacity: 0 }}
                   transition={{ duration: 0.15 }}
                 >
-                  <X size={20} className="text-[#7f6a55] hover:text-[#2b1a10]" />
+                  <X
+                    size={20}
+                    className="text-[#7f6a55] hover:text-[#2b1a10]"
+                  />
                 </motion.div>
               ) : (
                 <motion.div
@@ -570,7 +647,10 @@ export default function QuranRecitersScreen({
           </button>
 
           {/* Input field (RTL) */}
-          <div className={`flex-1 h-full relative flex items-center transition-opacity duration-200 ${isSearchActive ? "opacity-100" : "opacity-0"}`} dir="rtl">
+          <div
+            className={`flex-1 h-full relative flex items-center transition-opacity duration-200 ${isSearchActive ? "opacity-100" : "opacity-0"}`}
+            dir="rtl"
+          >
             <input
               ref={(el) => {
                 if (el && isSearchActive && document.activeElement !== el) {
@@ -585,9 +665,11 @@ export default function QuranRecitersScreen({
               tabIndex={isSearchActive ? 0 : -1}
             />
           </div>
-          
+
           {/* Right Side: Decorative Search Icon when expanded */}
-          <div className={`w-12 h-14 shrink-0 flex items-center justify-center transition-opacity duration-200 ${isSearchActive ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
+          <div
+            className={`w-12 h-14 shrink-0 flex items-center justify-center transition-opacity duration-200 ${isSearchActive ? "opacity-100" : "opacity-0 pointer-events-none"}`}
+          >
             <Search size={18} className="text-[#b88a4f]/50" />
           </div>
         </motion.div>
@@ -595,11 +677,13 @@ export default function QuranRecitersScreen({
 
       {/* Floating Mini Player overlay space */}
       <AnimatePresence>
-        {playingSurahId !== null && activePlayerReciter && activePlayerMoshaf && (
-          <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-40 w-[90%] max-w-[420px] pointer-events-auto">
-            {/* Handled directly in parent tab wrapper */}
-          </div>
-        )}
+        {playingSurahId !== null &&
+          activePlayerReciter &&
+          activePlayerMoshaf && (
+            <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-40 w-[90%] max-w-[420px] pointer-events-auto">
+              {/* Handled directly in parent tab wrapper */}
+            </div>
+          )}
       </AnimatePresence>
 
       {/* Filter Bottom Sheet */}
@@ -621,7 +705,9 @@ export default function QuranRecitersScreen({
               className="fixed inset-x-0 bottom-0 cut-crystal-panel rounded-t-[32px] z-50 overflow-hidden flex flex-col max-h-[75vh]"
             >
               <div className="flex items-center justify-between p-6 border-b border-[#e6dccf]/60">
-                <h3 className="text-[18px] font-bold text-[#2b1a10] w-full text-center pr-8">تصفية حسب</h3>
+                <h3 className="text-[18px] font-bold text-[#2b1a10] w-full text-center pr-8">
+                  تصفية حسب
+                </h3>
                 <button
                   onClick={() => setIsFilterOpen(false)}
                   className="w-8 h-8 flex items-center justify-center bg-[#f7f2ea] rounded-full text-[#7f6a55] border border-[#e6dccf]/40 hover:bg-[#e8dfd4] transition-colors"
@@ -629,8 +715,11 @@ export default function QuranRecitersScreen({
                   <X size={16} />
                 </button>
               </div>
-              
-              <div className="flex-1 overflow-y-auto p-4 space-y-1 divide-y divide-[#e6dccf]/40" dir="rtl">
+
+              <div
+                className="flex-1 overflow-y-auto p-4 space-y-1 divide-y divide-[#e6dccf]/40"
+                dir="rtl"
+              >
                 {filterOptions.map((option) => (
                   <button
                     key={option}
@@ -639,13 +728,19 @@ export default function QuranRecitersScreen({
                       setIsFilterOpen(false);
                     }}
                     className={`w-full flex items-center justify-between py-4 px-3 rounded-2xl transition-colors ${
-                      selectedFilter === option ? "bg-[#b88a4f]/10 text-[#b88a4f]" : "hover:bg-[#f7f2ea]"
+                      selectedFilter === option
+                        ? "bg-[#b88a4f]/10 text-[#b88a4f]"
+                        : "hover:bg-[#f7f2ea]"
                     }`}
                   >
-                    <span className={`text-[15px] text-right ${selectedFilter === option ? "font-bold text-[#b88a4f]" : "font-bold text-[#7f6a55]"}`}>
+                    <span
+                      className={`text-[15px] text-right ${selectedFilter === option ? "font-bold text-[#b88a4f]" : "font-bold text-[#7f6a55]"}`}
+                    >
                       {option}
                     </span>
-                    {selectedFilter === option && <Check size={18} className="text-[#b88a4f]" />}
+                    {selectedFilter === option && (
+                      <Check size={18} className="text-[#b88a4f]" />
+                    )}
                   </button>
                 ))}
               </div>

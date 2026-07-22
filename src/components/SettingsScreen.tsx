@@ -2,8 +2,16 @@ import React, { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import type { CalculationMethod, AsrSchool } from "@/utils/locationDetection";
 import { calcMethodLabels, asrSchoolLabels } from "@/constants/prayerContent";
-import { 
-  MapPin, Sliders, BookOpen, Check, Sparkles, ChevronDown, Compass, ChevronRight, Bell
+import {
+  MapPin,
+  Sliders,
+  BookOpen,
+  Check,
+  Sparkles,
+  ChevronDown,
+  Compass,
+  ChevronRight,
+  Bell,
 } from "lucide-react";
 
 type SettingsScreenProps = {
@@ -26,7 +34,7 @@ type SettingsScreenProps = {
   onTogglePrePrayerReminder: (val: boolean) => void;
   onChangeLocation: () => void;
   onBack: () => void;
-  
+
   // Sunnah reminders props
   isMulkReminderEnabled: boolean;
   onToggleMulkReminder: (val: boolean) => void;
@@ -50,12 +58,12 @@ const formatTime12h = (time24: string): string => {
 };
 
 // Elegant, fluid, spring-animated toggle switch
-const Switch = React.memo(function Switch({ 
-  checked, 
-  onChange 
-}: { 
-  checked: boolean; 
-  onChange: (val: boolean) => void; 
+const Switch = React.memo(function Switch({
+  checked,
+  onChange,
+}: {
+  checked: boolean;
+  onChange: (val: boolean) => void;
 }) {
   return (
     <button
@@ -64,7 +72,7 @@ const Switch = React.memo(function Switch({
       className="relative w-10 h-5.5 rounded-full p-0.5 transition-colors duration-300 focus:outline-none flex items-center shadow-inner cursor-pointer"
       style={{
         backgroundColor: checked ? "#b88a4f" : "#e6dccf",
-        justifyContent: checked ? "flex-start" : "flex-end"
+        justifyContent: checked ? "flex-start" : "flex-end",
       }}
     >
       <motion.div
@@ -96,7 +104,7 @@ export const SettingsScreen = React.memo(function SettingsScreen({
   onTogglePrePrayerReminder,
   onChangeLocation,
   onBack,
-  
+
   // New props
   isMulkReminderEnabled,
   onToggleMulkReminder,
@@ -112,8 +120,10 @@ export const SettingsScreen = React.memo(function SettingsScreen({
   const [isAsrExpanded, setIsAsrExpanded] = useState(false);
 
   return (
-    <div dir="rtl" className="mx-auto w-full max-w-[390px] px-5 pt-24 pb-28 font-sans bg-[#ece7de] min-h-screen relative overflow-hidden">
-      
+    <div
+      dir="rtl"
+      className="mx-auto w-full max-w-[390px] px-5 pt-24 pb-28 font-sans bg-[#ece7de] min-h-screen relative overflow-hidden"
+    >
       {/* Background soft ambient shapes */}
       <div className="absolute top-[-20%] right-[-10%] w-[300px] h-[300px] bg-[#b88a4f]/5 rounded-full blur-[120px] pointer-events-none" />
       <div className="absolute bottom-[-10%] left-[-10%] w-[250px] h-[250px] bg-[#deab65]/5 rounded-full blur-[100px] pointer-events-none" />
@@ -122,7 +132,9 @@ export const SettingsScreen = React.memo(function SettingsScreen({
       <div className="fixed top-6 left-5 right-5 flex items-center justify-between z-45 pointer-events-none">
         {/* Right Element (in RTL): Settings Capsule */}
         <div className="cut-crystal-capsule px-5 h-10 rounded-full shadow-md flex items-center justify-center pointer-events-auto">
-          <span className="text-[14.5px] font-bold text-[#2b1a10] whitespace-nowrap pt-0.5">الإعدادات</span>
+          <span className="text-[14.5px] font-bold text-[#2b1a10] whitespace-nowrap pt-0.5">
+            الإعدادات
+          </span>
         </div>
 
         {/* Left Element: Back Button */}
@@ -136,12 +148,13 @@ export const SettingsScreen = React.memo(function SettingsScreen({
       </div>
 
       <div className="space-y-4 relative z-10">
-        
         {/* ── SECTION 1: LOCATION SETTINGS ── */}
         <div className="cut-crystal-panel rounded-[26px] p-5 space-y-4 shadow-md">
           <div className="flex items-center justify-between border-b border-[#e6dccf]/40 pb-3">
             <div className="flex items-center gap-2">
-              <span className="text-[12px] font-bold text-[#b88a4f]">الموقع الجغرافي</span>
+              <span className="text-[12px] font-bold text-[#b88a4f]">
+                الموقع الجغرافي
+              </span>
             </div>
             {isAutoLocation && (
               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-600">
@@ -158,8 +171,12 @@ export const SettingsScreen = React.memo(function SettingsScreen({
                 <MapPin size={18} strokeWidth={2} />
               </div>
               <div className="text-right">
-                <p className="text-[10px] font-bold text-[#7f6a55]/80 leading-none">الموقع الحالي المعتمد</p>
-                <p className="text-[14.5px] font-bold text-[#2b1a10] leading-none mt-1.5">{cityName}</p>
+                <p className="text-[10px] font-bold text-[#7f6a55]/80 leading-none">
+                  الموقع الحالي المعتمد
+                </p>
+                <p className="text-[14.5px] font-bold text-[#2b1a10] leading-none mt-1.5">
+                  {cityName}
+                </p>
               </div>
             </div>
             <motion.button
@@ -178,8 +195,12 @@ export const SettingsScreen = React.memo(function SettingsScreen({
                 <Compass size={18} strokeWidth={2} />
               </div>
               <div className="text-right">
-                <p className="text-[13.5px] font-bold text-[#2b1a10] leading-none">تحديد الموقع التلقائي (GPS)</p>
-                <p className="text-[10.5px] text-[#7f6a55]/80 font-bold mt-1.5">تحديث الميقات والقبلة أينما كنت</p>
+                <p className="text-[13.5px] font-bold text-[#2b1a10] leading-none">
+                  تحديد الموقع التلقائي (GPS)
+                </p>
+                <p className="text-[10.5px] text-[#7f6a55]/80 font-bold mt-1.5">
+                  تحديث الميقات والقبلة أينما كنت
+                </p>
               </div>
             </div>
             <Switch checked={isAutoLocation} onChange={onToggleAutoLocation} />
@@ -195,7 +216,9 @@ export const SettingsScreen = React.memo(function SettingsScreen({
         {/* ── SECTION 2: PRAYER CALCULATIONS ── */}
         <div className="cut-crystal-panel rounded-[26px] p-5 space-y-4 shadow-md">
           <div className="flex items-center gap-2 mb-2 border-b border-[#e6dccf]/40 pb-3">
-            <span className="text-[12px] font-bold text-[#b88a4f]">طريقة الحساب والشرع</span>
+            <span className="text-[12px] font-bold text-[#b88a4f]">
+              طريقة الحساب والشرع
+            </span>
           </div>
 
           {/* Calculation Method row */}
@@ -207,22 +230,34 @@ export const SettingsScreen = React.memo(function SettingsScreen({
                 </div>
                 <div className="text-right">
                   <div className="flex items-center gap-1.5">
-                    <p className="text-[14px] font-bold text-[#2b1a10]">طريقة الحساب</p>
+                    <p className="text-[14px] font-bold text-[#2b1a10]">
+                      طريقة الحساب
+                    </p>
                     {isAutoCalcMethod && (
-                      <span className="rounded-full bg-[#b88a4f]/10 px-2 py-0.5 text-[9px] font-bold text-[#b88a4f] border border-[#b88a4f]/20">تلقائي</span>
+                      <span className="rounded-full bg-[#b88a4f]/10 px-2 py-0.5 text-[9px] font-bold text-[#b88a4f] border border-[#b88a4f]/20">
+                        تلقائي
+                      </span>
                     )}
                   </div>
-                  <p className="text-[11.5px] text-[#7f6a55] font-bold">{calcMethodLabels[calcMethod]}</p>
+                  <p className="text-[11.5px] text-[#7f6a55] font-bold">
+                    {calcMethodLabels[calcMethod]}
+                  </p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <Switch checked={isAutoCalcMethod} onChange={onToggleAutoCalcMethod} />
+                <Switch
+                  checked={isAutoCalcMethod}
+                  onChange={onToggleAutoCalcMethod}
+                />
                 {!isAutoCalcMethod && (
-                  <button 
+                  <button
                     onClick={() => setIsCalcExpanded(!isCalcExpanded)}
                     className="flex h-7 w-7 items-center justify-center rounded-full bg-[#f7f2ea] border border-[#e6dccf] text-[#7f6a55] active:scale-90 transition-transform cursor-pointer"
                   >
-                    <ChevronDown size={14} className={`transition-transform duration-200 ${isCalcExpanded ? "rotate-180" : ""}`} />
+                    <ChevronDown
+                      size={14}
+                      className={`transition-transform duration-200 ${isCalcExpanded ? "rotate-180" : ""}`}
+                    />
                   </button>
                 )}
               </div>
@@ -249,13 +284,15 @@ export const SettingsScreen = React.memo(function SettingsScreen({
                             setIsCalcExpanded(false);
                           }}
                           className={`w-full text-right flex items-center justify-between px-3 py-2 rounded-xl text-[12.5px] font-bold transition-all cursor-pointer ${
-                            isSelected 
-                              ? "bg-[#b88a4f] text-white shadow-sm" 
+                            isSelected
+                              ? "bg-[#b88a4f] text-white shadow-sm"
                               : "text-[#2b1a10] hover:bg-[#b88a4f]/5"
                           }`}
                         >
                           <span>{label}</span>
-                          {isSelected && <Check size={14} className="text-current" />}
+                          {isSelected && (
+                            <Check size={14} className="text-current" />
+                          )}
                         </button>
                       );
                     })}
@@ -274,22 +311,34 @@ export const SettingsScreen = React.memo(function SettingsScreen({
                 </div>
                 <div className="text-right">
                   <div className="flex items-center gap-1.5">
-                    <p className="text-[14px] font-bold text-[#2b1a10]">المذهب الفقهي (العصر)</p>
+                    <p className="text-[14px] font-bold text-[#2b1a10]">
+                      المذهب الفقهي (العصر)
+                    </p>
                     {isAutoAsrSchool && (
-                      <span className="rounded-full bg-[#b88a4f]/10 px-2 py-0.5 text-[9px] font-bold text-[#b88a4f] border border-[#b88a4f]/20">تلقائي</span>
+                      <span className="rounded-full bg-[#b88a4f]/10 px-2 py-0.5 text-[9px] font-bold text-[#b88a4f] border border-[#b88a4f]/20">
+                        تلقائي
+                      </span>
                     )}
                   </div>
-                  <p className="text-[11.5px] text-[#7f6a55] font-bold">{asrSchool === "STANDARD" ? "الجمهور" : "الحنفي"}</p>
+                  <p className="text-[11.5px] text-[#7f6a55] font-bold">
+                    {asrSchool === "STANDARD" ? "الجمهور" : "الحنفي"}
+                  </p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <Switch checked={isAutoAsrSchool} onChange={onToggleAutoAsrSchool} />
+                <Switch
+                  checked={isAutoAsrSchool}
+                  onChange={onToggleAutoAsrSchool}
+                />
                 {!isAutoAsrSchool && (
-                  <button 
+                  <button
                     onClick={() => setIsAsrExpanded(!isAsrExpanded)}
                     className="flex h-7 w-7 items-center justify-center rounded-full bg-[#f7f2ea] border border-[#e6dccf] text-[#7f6a55] active:scale-90 transition-transform cursor-pointer"
                   >
-                    <ChevronDown size={14} className={`transition-transform duration-200 ${isAsrExpanded ? "rotate-180" : ""}`} />
+                    <ChevronDown
+                      size={14}
+                      className={`transition-transform duration-200 ${isAsrExpanded ? "rotate-180" : ""}`}
+                    />
                   </button>
                 )}
               </div>
@@ -316,13 +365,15 @@ export const SettingsScreen = React.memo(function SettingsScreen({
                             setIsAsrExpanded(false);
                           }}
                           className={`w-full text-right flex items-center justify-between px-3 py-2 rounded-xl text-[12.5px] font-bold transition-all cursor-pointer ${
-                            isSelected 
-                              ? "bg-[#b88a4f] text-white shadow-sm" 
+                            isSelected
+                              ? "bg-[#b88a4f] text-white shadow-sm"
                               : "text-[#2b1a10] hover:bg-[#b88a4f]/5"
                           }`}
                         >
                           <span>{label}</span>
-                          {isSelected && <Check size={14} className="text-current" />}
+                          {isSelected && (
+                            <Check size={14} className="text-current" />
+                          )}
                         </button>
                       );
                     })}
@@ -336,37 +387,54 @@ export const SettingsScreen = React.memo(function SettingsScreen({
         {/* ── SECTION 3: SUNNAH REMINDERS ── */}
         <div className="cut-crystal-panel rounded-[26px] p-5 space-y-4 shadow-md">
           <div className="flex items-center gap-2 mb-2 border-b border-[#e6dccf]/40 pb-3">
-            <span className="text-[12px] font-bold text-[#b88a4f]">منبهات السنن والقرآن</span>
+            <span className="text-[12px] font-bold text-[#b88a4f]">
+              منبهات السنن والقرآن
+            </span>
           </div>
 
           {/* Surah Al-Mulk Group */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className={`flex h-10 w-10 items-center justify-center rounded-xl transition-colors duration-300 ${isMulkReminderEnabled ? 'bg-[#b88a4f]/10 text-[#b88a4f]' : 'bg-[#e6dccf]/20 text-[#7f6a55]'}`}>
+                <div
+                  className={`flex h-10 w-10 items-center justify-center rounded-xl transition-colors duration-300 ${isMulkReminderEnabled ? "bg-[#b88a4f]/10 text-[#b88a4f]" : "bg-[#e6dccf]/20 text-[#7f6a55]"}`}
+                >
                   <Bell size={18} strokeWidth={2} />
                 </div>
                 <div className="text-right">
-                  <p className="text-[14px] font-bold text-[#2b1a10]">منبه سورة الملك</p>
-                  <p className="text-[11.5px] text-[#7f6a55] font-bold">تنبيه يومي لقراءة السورة المنجية</p>
+                  <p className="text-[14px] font-bold text-[#2b1a10]">
+                    منبه سورة الملك
+                  </p>
+                  <p className="text-[11.5px] text-[#7f6a55] font-bold">
+                    تنبيه يومي لقراءة السورة المنجية
+                  </p>
                 </div>
               </div>
-              <Switch checked={isMulkReminderEnabled} onChange={onToggleMulkReminder} />
+              <Switch
+                checked={isMulkReminderEnabled}
+                onChange={onToggleMulkReminder}
+              />
             </div>
 
             <div className="relative flex items-center justify-between px-1 py-1">
-              <span className={`text-[13px] font-bold transition-colors duration-300 ${isMulkReminderEnabled ? 'text-[#2b1a10]' : 'text-[#7f6a55]/60'}`}>وقت التنبيه</span>
+              <span
+                className={`text-[13px] font-bold transition-colors duration-300 ${isMulkReminderEnabled ? "text-[#2b1a10]" : "text-[#7f6a55]/60"}`}
+              >
+                وقت التنبيه
+              </span>
               <div className="relative">
-                <span className={`text-[13.5px] font-bold transition-colors duration-300 ${
-                  isMulkReminderEnabled 
-                    ? 'text-[#b88a4f]' 
-                    : 'text-[#7f6a55]/40'
-                }`}>
+                <span
+                  className={`text-[13.5px] font-bold transition-colors duration-300 ${
+                    isMulkReminderEnabled
+                      ? "text-[#b88a4f]"
+                      : "text-[#7f6a55]/40"
+                  }`}
+                >
                   {formatTime12h(mulkReminderTime)}
                 </span>
                 {isMulkReminderEnabled && (
-                  <input 
-                    type="time" 
+                  <input
+                    type="time"
                     value={mulkReminderTime}
                     onChange={(e) => onChangeMulkReminderTime(e.target.value)}
                     className="absolute inset-0 opacity-0 w-full h-full cursor-pointer"
@@ -382,32 +450,49 @@ export const SettingsScreen = React.memo(function SettingsScreen({
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className={`flex h-10 w-10 items-center justify-center rounded-xl transition-colors duration-300 ${isBaqarahReminderEnabled ? 'bg-[#b88a4f]/10 text-[#b88a4f]' : 'bg-[#e6dccf]/20 text-[#7f6a55]'}`}>
+                <div
+                  className={`flex h-10 w-10 items-center justify-center rounded-xl transition-colors duration-300 ${isBaqarahReminderEnabled ? "bg-[#b88a4f]/10 text-[#b88a4f]" : "bg-[#e6dccf]/20 text-[#7f6a55]"}`}
+                >
                   <Bell size={18} strokeWidth={2} />
                 </div>
                 <div className="text-right">
-                  <p className="text-[14px] font-bold text-[#2b1a10]">منبه سورة البقرة</p>
-                  <p className="text-[11.5px] text-[#7f6a55] font-bold">تنبيه يومي لقراءة سورة البركة</p>
+                  <p className="text-[14px] font-bold text-[#2b1a10]">
+                    منبه سورة البقرة
+                  </p>
+                  <p className="text-[11.5px] text-[#7f6a55] font-bold">
+                    تنبيه يومي لقراءة سورة البركة
+                  </p>
                 </div>
               </div>
-              <Switch checked={isBaqarahReminderEnabled} onChange={onToggleBaqarahReminder} />
+              <Switch
+                checked={isBaqarahReminderEnabled}
+                onChange={onToggleBaqarahReminder}
+              />
             </div>
 
             <div className="relative flex items-center justify-between px-1 py-1">
-              <span className={`text-[13px] font-bold transition-colors duration-300 ${isBaqarahReminderEnabled ? 'text-[#2b1a10]' : 'text-[#7f6a55]/60'}`}>وقت التنبيه</span>
+              <span
+                className={`text-[13px] font-bold transition-colors duration-300 ${isBaqarahReminderEnabled ? "text-[#2b1a10]" : "text-[#7f6a55]/60"}`}
+              >
+                وقت التنبيه
+              </span>
               <div className="relative">
-                <span className={`text-[13.5px] font-bold transition-colors duration-300 ${
-                  isBaqarahReminderEnabled 
-                    ? 'text-[#b88a4f]' 
-                    : 'text-[#7f6a55]/40'
-                }`}>
+                <span
+                  className={`text-[13.5px] font-bold transition-colors duration-300 ${
+                    isBaqarahReminderEnabled
+                      ? "text-[#b88a4f]"
+                      : "text-[#7f6a55]/40"
+                  }`}
+                >
                   {formatTime12h(baqarahReminderTime)}
                 </span>
                 {isBaqarahReminderEnabled && (
-                  <input 
-                    type="time" 
+                  <input
+                    type="time"
                     value={baqarahReminderTime}
-                    onChange={(e) => onChangeBaqarahReminderTime(e.target.value)}
+                    onChange={(e) =>
+                      onChangeBaqarahReminderTime(e.target.value)
+                    }
                     className="absolute inset-0 opacity-0 w-full h-full cursor-pointer"
                   />
                 )}
@@ -419,15 +504,24 @@ export const SettingsScreen = React.memo(function SettingsScreen({
         {/* ── SECTION 4: ABOUT THE APPLICATION ── */}
         <div className="cut-crystal-panel rounded-[26px] p-5 text-center relative overflow-hidden shadow-md">
           <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-[#b88a4f]/5 to-transparent rounded-full -mr-10 -mt-10 pointer-events-none" />
-          
+
           <div className="flex justify-center mb-3">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#fdfcfb] to-[#f7f2ea] text-[#b88a4f] border border-white shadow-sm">
-              <Sparkles size={24} className="text-[#b88a4f]" fill="currentColor" strokeWidth={1.5} />
+              <Sparkles
+                size={24}
+                className="text-[#b88a4f]"
+                fill="currentColor"
+                strokeWidth={1.5}
+              />
             </div>
           </div>
 
-          <h3 className="text-[20px] font-display font-black text-[#2b1a10]">سَكِينَة</h3>
-          <p className="text-[11.5px] text-[#7f6a55] font-bold mt-0.5">منصة إسلامية متكاملة للسلام الداخلي</p>
+          <h3 className="text-[20px] font-display font-black text-[#2b1a10]">
+            سَكِينَة
+          </h3>
+          <p className="text-[11.5px] text-[#7f6a55] font-bold mt-0.5">
+            منصة إسلامية متكاملة للسلام الداخلي
+          </p>
           <p className="text-[11px] font-mono font-bold text-[#b88a4f] tracking-wider mt-2 bg-[#b88a4f]/5 inline-block px-3 py-1 rounded-full border border-[#b88a4f]/15">
             النسخة v3.3
           </p>
@@ -436,10 +530,11 @@ export const SettingsScreen = React.memo(function SettingsScreen({
             <p className="text-[16px] md:text-[18px] text-[#2b1a10]/90 font-normal italic animate-pulse font-quran select-text">
               "أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ"
             </p>
-            <span className="text-[10px] text-[#7f6a55] font-bold mt-1">سورة الرعد - الآية ٢٨</span>
+            <span className="text-[10px] text-[#7f6a55] font-bold mt-1">
+              سورة الرعد - الآية ٢٨
+            </span>
           </div>
         </div>
-
       </div>
     </div>
   );

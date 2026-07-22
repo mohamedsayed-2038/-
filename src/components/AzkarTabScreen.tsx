@@ -2,50 +2,161 @@ import React, { useState, useEffect, useCallback } from "react";
 import { hisnAlMuslimData, type HisnCategory } from "@/data/hisnAlMuslimData";
 import { dailyTracker } from "@/data/dailyTracker";
 import { motion, AnimatePresence } from "motion/react";
-import { 
-  Sun, Moon, MoonStar, Check, RefreshCw, 
-  ChevronLeft, BookOpen, Heart, Shield, 
-  CloudRain, MapPin, Home, Utensils,
-  Car, BriefcaseMedical, AlertCircle, Sunrise,
-  Coffee, User, Activity, Bell, Sparkles
+import {
+  Sun,
+  Moon,
+  MoonStar,
+  Check,
+  RefreshCw,
+  ChevronLeft,
+  BookOpen,
+  Heart,
+  Shield,
+  CloudRain,
+  MapPin,
+  Home,
+  Utensils,
+  Car,
+  BriefcaseMedical,
+  AlertCircle,
+  Sunrise,
+  Coffee,
+  User,
+  Activity,
+  Bell,
+  Sparkles,
 } from "lucide-react";
 
 type Props = {
-  onOpenAzkarCounter: (azkarType: "morning" | "evening" | "sleep" | "post_prayer") => void;
+  onOpenAzkarCounter: (
+    azkarType: "morning" | "evening" | "sleep" | "post_prayer",
+  ) => void;
   onOpenHisnCategory: (category: string) => void;
   onOpenAsmaAlHusna: () => void;
 };
 
 // Map categories to high-quality lucide icons
 const getHisnCategoryStyle = (category: string) => {
-  const s = (Icon: any, bg: string) => ({ 
-    icon: <Icon size={20} className="text-white drop-shadow-sm" fill="currentColor" strokeWidth={1.5} />, 
-    bg: `${bg} gem-rim-glow`
+  const s = (Icon: any, bg: string) => ({
+    icon: (
+      <Icon
+        size={20}
+        className="text-white drop-shadow-sm"
+        fill="currentColor"
+        strokeWidth={1.5}
+      />
+    ),
+    bg: `${bg} gem-rim-glow`,
   });
-  if (category.includes("صباح")) return s(Sun, "bg-gradient-to-br from-[#deab65] to-[#b88a4f] shadow-sm border border-[#c49a62]");
-  if (category.includes("مساء")) return s(Moon, "bg-gradient-to-br from-[#8ca1b3] to-[#667a8c] shadow-sm border border-[#778d9e]");
-  if (category.includes("نوم")) return s(MoonStar, "bg-gradient-to-br from-[#8e859c] to-[#685f74] shadow-sm border border-[#7d748a]");
-  if (category.includes("استيقاظ")) return s(Sunrise, "bg-gradient-to-br from-[#deab65] to-[#b88a4f] shadow-sm border border-[#c49a62]");
-  if (category.includes("صلاة") || category.includes("أذان") || category.includes("مسجد")) return s(MapPin, "bg-gradient-to-br from-[#80a390] to-[#5a7d6a] shadow-sm border border-[#6e907e]");
-  if (category.includes("منزل") || category.includes("بيت")) return s(Home, "bg-gradient-to-br from-[#c49b7e] to-[#a3795c] shadow-sm border border-[#b58a6d]");
-  if (category.includes("خلاء") || category.includes("وضوء")) return s(Activity, "bg-gradient-to-br from-[#969fa8] to-[#737c85] shadow-sm border border-[#858e96]");
-  if (category.includes("طعام") || category.includes("شرب")) return s(Utensils, "bg-gradient-to-br from-[#c98e61] to-[#a86e42] shadow-sm border border-[#b87d52]");
-  if (category.includes("ثوب") || category.includes("لبس")) return s(User, "bg-gradient-to-br from-[#a68292] to-[#856171] shadow-sm border border-[#947181]");
-  if (category.includes("سفر") || category.includes("ركوب")) return s(Car, "bg-gradient-to-br from-[#7799ad] to-[#55768a] shadow-sm border border-[#668799]");
-  if (category.includes("هم") || category.includes("حزن") || category.includes("كرب")) return s(AlertCircle, "bg-gradient-to-br from-[#b87a7a] to-[#965858] shadow-sm border border-[#a66969]");
-  if (category.includes("استخارة") || category.includes("زواج")) return s(Heart, "bg-gradient-to-br from-[#a68292] to-[#856171] shadow-sm border border-[#947181]");
-  if (category.includes("مريض") || category.includes("مرض")) return s(BriefcaseMedical, "bg-gradient-to-br from-[#b87a7a] to-[#965858] shadow-sm border border-[#a66969]");
-  if (category.includes("شيطان") || category.includes("دجال") || category.includes("حفظ")) return s(Shield, "bg-gradient-to-br from-[#8e859c] to-[#685f74] shadow-sm border border-[#7d748a]");
-  if (category.includes("مطر") || category.includes("رعد") || category.includes("ريح")) return s(CloudRain, "bg-gradient-to-br from-[#7799ad] to-[#55768a] shadow-sm border border-[#668799]");
+  if (category.includes("صباح"))
+    return s(
+      Sun,
+      "bg-gradient-to-br from-[#deab65] to-[#b88a4f] shadow-sm border border-[#c49a62]",
+    );
+  if (category.includes("مساء"))
+    return s(
+      Moon,
+      "bg-gradient-to-br from-[#8ca1b3] to-[#667a8c] shadow-sm border border-[#778d9e]",
+    );
+  if (category.includes("نوم"))
+    return s(
+      MoonStar,
+      "bg-gradient-to-br from-[#8e859c] to-[#685f74] shadow-sm border border-[#7d748a]",
+    );
+  if (category.includes("استيقاظ"))
+    return s(
+      Sunrise,
+      "bg-gradient-to-br from-[#deab65] to-[#b88a4f] shadow-sm border border-[#c49a62]",
+    );
+  if (
+    category.includes("صلاة") ||
+    category.includes("أذان") ||
+    category.includes("مسجد")
+  )
+    return s(
+      MapPin,
+      "bg-gradient-to-br from-[#80a390] to-[#5a7d6a] shadow-sm border border-[#6e907e]",
+    );
+  if (category.includes("منزل") || category.includes("بيت"))
+    return s(
+      Home,
+      "bg-gradient-to-br from-[#c49b7e] to-[#a3795c] shadow-sm border border-[#b58a6d]",
+    );
+  if (category.includes("خلاء") || category.includes("وضوء"))
+    return s(
+      Activity,
+      "bg-gradient-to-br from-[#969fa8] to-[#737c85] shadow-sm border border-[#858e96]",
+    );
+  if (category.includes("طعام") || category.includes("شرب"))
+    return s(
+      Utensils,
+      "bg-gradient-to-br from-[#c98e61] to-[#a86e42] shadow-sm border border-[#b87d52]",
+    );
+  if (category.includes("ثوب") || category.includes("لبس"))
+    return s(
+      User,
+      "bg-gradient-to-br from-[#a68292] to-[#856171] shadow-sm border border-[#947181]",
+    );
+  if (category.includes("سفر") || category.includes("ركوب"))
+    return s(
+      Car,
+      "bg-gradient-to-br from-[#7799ad] to-[#55768a] shadow-sm border border-[#668799]",
+    );
+  if (
+    category.includes("هم") ||
+    category.includes("حزن") ||
+    category.includes("كرب")
+  )
+    return s(
+      AlertCircle,
+      "bg-gradient-to-br from-[#b87a7a] to-[#965858] shadow-sm border border-[#a66969]",
+    );
+  if (category.includes("استخارة") || category.includes("زواج"))
+    return s(
+      Heart,
+      "bg-gradient-to-br from-[#a68292] to-[#856171] shadow-sm border border-[#947181]",
+    );
+  if (category.includes("مريض") || category.includes("مرض"))
+    return s(
+      BriefcaseMedical,
+      "bg-gradient-to-br from-[#b87a7a] to-[#965858] shadow-sm border border-[#a66969]",
+    );
+  if (
+    category.includes("شيطان") ||
+    category.includes("دجال") ||
+    category.includes("حفظ")
+  )
+    return s(
+      Shield,
+      "bg-gradient-to-br from-[#8e859c] to-[#685f74] shadow-sm border border-[#7d748a]",
+    );
+  if (
+    category.includes("مطر") ||
+    category.includes("رعد") ||
+    category.includes("ريح")
+  )
+    return s(
+      CloudRain,
+      "bg-gradient-to-br from-[#7799ad] to-[#55768a] shadow-sm border border-[#668799]",
+    );
 
-  return s(BookOpen, "bg-gradient-to-br from-[#a3a88a] to-[#808567] shadow-sm border border-[#919778]");
+  return s(
+    BookOpen,
+    "bg-gradient-to-br from-[#a3a88a] to-[#808567] shadow-sm border border-[#919778]",
+  );
 };
 
-const AzkarTabScreen = React.memo(function AzkarTabScreen({ onOpenAzkarCounter, onOpenHisnCategory, onOpenAsmaAlHusna }: Props) {
+const AzkarTabScreen = React.memo(function AzkarTabScreen({
+  onOpenAzkarCounter,
+  onOpenHisnCategory,
+  onOpenAsmaAlHusna,
+}: Props) {
   const [taskStates, setTaskStates] = useState<Record<number, boolean>>({});
   const [completedCount, setCompletedCount] = useState(0);
   const [progress, setProgress] = useState(0);
-  const [hisnCategories, setHisnCategories] = useState<[HisnCategory, number][]>([]);
+  const [hisnCategories, setHisnCategories] = useState<
+    [HisnCategory, number][]
+  >([]);
 
   const refreshState = useCallback(() => {
     const states: Record<number, boolean> = {};
@@ -74,36 +185,78 @@ const AzkarTabScreen = React.memo(function AzkarTabScreen({ onOpenAzkarCounter, 
     icon: React.ReactNode;
     bg: string;
   }[] = [
-    { 
-      title: "أذكار الصباح", subtitle: "إشراقة يومك", type: "morning", 
-      icon: <Sun size={22} className="text-white drop-shadow-sm" fill="currentColor" strokeWidth={1.5} />,
-      bg: "bg-gradient-to-br from-[#deab65] to-[#b88a4f] shadow-amber-700/20 border border-[#c49a62]"
+    {
+      title: "أذكار الصباح",
+      subtitle: "إشراقة يومك",
+      type: "morning",
+      icon: (
+        <Sun
+          size={22}
+          className="text-white drop-shadow-sm"
+          fill="currentColor"
+          strokeWidth={1.5}
+        />
+      ),
+      bg: "bg-gradient-to-br from-[#deab65] to-[#b88a4f] shadow-amber-700/20 border border-[#c49a62]",
     },
-    { 
-      title: "أذكار المساء", subtitle: "ختام يومك", type: "evening", 
-      icon: <Moon size={22} className="text-white drop-shadow-sm" fill="currentColor" strokeWidth={1.5} />,
-      bg: "bg-gradient-to-br from-[#8ca1b3] to-[#667a8c] shadow-slate-700/20 border border-[#778d9e]"
+    {
+      title: "أذكار المساء",
+      subtitle: "ختام يومك",
+      type: "evening",
+      icon: (
+        <Moon
+          size={22}
+          className="text-white drop-shadow-sm"
+          fill="currentColor"
+          strokeWidth={1.5}
+        />
+      ),
+      bg: "bg-gradient-to-br from-[#8ca1b3] to-[#667a8c] shadow-slate-700/20 border border-[#778d9e]",
     },
-    { 
-      title: "أذكار النوم", subtitle: "سكينة وراحة", type: "sleep", 
-      icon: <MoonStar size={22} className="text-white drop-shadow-sm" fill="currentColor" strokeWidth={1.5} />,
-      bg: "bg-gradient-to-br from-[#8e859c] to-[#685f74] shadow-purple-900/20 border border-[#7d748a]"
+    {
+      title: "أذكار النوم",
+      subtitle: "سكينة وراحة",
+      type: "sleep",
+      icon: (
+        <MoonStar
+          size={22}
+          className="text-white drop-shadow-sm"
+          fill="currentColor"
+          strokeWidth={1.5}
+        />
+      ),
+      bg: "bg-gradient-to-br from-[#8e859c] to-[#685f74] shadow-purple-900/20 border border-[#7d748a]",
     },
-    { 
-      title: "بعد الصلاة", subtitle: "تمام العبادة", type: "post_prayer", 
-      icon: <Bell size={22} className="text-white drop-shadow-sm" fill="currentColor" strokeWidth={1.5} />,
-      bg: "bg-gradient-to-br from-[#80a390] to-[#5a7d6a] shadow-teal-900/20 border border-[#6e907e]"
+    {
+      title: "بعد الصلاة",
+      subtitle: "تمام العبادة",
+      type: "post_prayer",
+      icon: (
+        <Bell
+          size={22}
+          className="text-white drop-shadow-sm"
+          fill="currentColor"
+          strokeWidth={1.5}
+        />
+      ),
+      bg: "bg-gradient-to-br from-[#80a390] to-[#5a7d6a] shadow-teal-900/20 border border-[#6e907e]",
     },
   ];
 
   return (
-    <div dir="rtl" className="bg-[#ece7de] min-h-screen max-w-[390px] mx-auto overflow-y-auto pb-28 font-sans">
-      
+    <div
+      dir="rtl"
+      className="bg-[#ece7de] min-h-screen max-w-[390px] mx-auto overflow-y-auto pb-28 font-sans"
+    >
       {/* ── Header ── */}
       <div className="sticky top-0 z-10 bg-[#ece7de]/90 backdrop-blur-md pt-6 pb-4 px-5 flex items-center justify-between">
         <div>
-          <h1 className="text-[26px] font-bold text-[#2b1a10] tracking-tight">الأذكار</h1>
-          <p className="text-[13px] text-[#7f6a55] font-bold">حصن المسلم اليومي</p>
+          <h1 className="text-[26px] font-bold text-[#2b1a10] tracking-tight">
+            الأذكار
+          </h1>
+          <p className="text-[13px] text-[#7f6a55] font-bold">
+            حصن المسلم اليومي
+          </p>
         </div>
         <motion.button
           whileTap={{ scale: 0.9, rotate: 180 }}
@@ -122,11 +275,20 @@ const AzkarTabScreen = React.memo(function AzkarTabScreen({ onOpenAzkarCounter, 
           className="w-full p-4 cut-crystal-panel rounded-[26px] hover:scale-[1.01] transition-all shadow-md flex flex-row-reverse items-center justify-between group text-right min-h-[90px]"
         >
           <div className="flex-1 pr-4 pl-2 flex flex-col justify-center h-full space-y-1">
-            <h3 className="text-[17px] font-bold text-[#2b1a10] leading-tight">أسماء الله الحسنى</h3>
-            <p className="text-[12px] text-[#7f6a55] font-bold leading-relaxed">تعلّم، تدبّر وتعرّف على معاني الـ 99 اسماً</p>
+            <h3 className="text-[17px] font-bold text-[#2b1a10] leading-tight">
+              أسماء الله الحسنى
+            </h3>
+            <p className="text-[12px] text-[#7f6a55] font-bold leading-relaxed">
+              تعلّم، تدبّر وتعرّف على معاني الـ 99 اسماً
+            </p>
           </div>
           <div className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-[16px] bg-gradient-to-br from-[#749b9e] to-[#4e7477] gem-rim-glow border border-[#5d8386] group-hover:scale-105 transition-transform duration-300">
-            <Heart size={26} className="text-white drop-shadow-sm" fill="currentColor" strokeWidth={1.5} />
+            <Heart
+              size={26}
+              className="text-white drop-shadow-sm"
+              fill="currentColor"
+              strokeWidth={1.5}
+            />
           </div>
         </motion.button>
       </div>
@@ -144,28 +306,36 @@ const AzkarTabScreen = React.memo(function AzkarTabScreen({ onOpenAzkarCounter, 
             className="cut-crystal-panel rounded-[26px] p-4 flex flex-col justify-between min-h-[110px] cursor-pointer hover:scale-[1.02] active:scale-[0.98] transition-all"
           >
             <div className="flex items-start justify-between w-full">
-              <div className={`w-10 h-10 rounded-[12px] flex items-center justify-center gem-rim-glow ${cat.bg}`}>
+              <div
+                className={`w-10 h-10 rounded-[12px] flex items-center justify-center gem-rim-glow ${cat.bg}`}
+              >
                 {cat.icon}
               </div>
             </div>
-            
+
             <div className="text-right mt-3 w-full">
-              <h2 className="text-[16px] font-bold text-[#2b1a10] leading-tight mb-0.5">{cat.title}</h2>
-              <p className="text-[12px] text-[#7f6a55] font-bold">{cat.subtitle}</p>
+              <h2 className="text-[16px] font-bold text-[#2b1a10] leading-tight mb-0.5">
+                {cat.title}
+              </h2>
+              <p className="text-[12px] text-[#7f6a55] font-bold">
+                {cat.subtitle}
+              </p>
             </div>
           </motion.button>
         ))}
       </div>
 
       {/* ── Daily Tracker ── */}
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.3 }}
         className="mb-10"
       >
         <div className="px-5 mb-4 flex items-center justify-between">
-          <h2 className="text-[20px] font-bold text-[#2b1a10]">يوميات المسلم</h2>
+          <h2 className="text-[20px] font-bold text-[#2b1a10]">
+            يوميات المسلم
+          </h2>
           <span className="text-[12px] font-bold text-[#b88a4f] bg-[#f7f2ea] border border-[#e6dccf] px-3 py-1 rounded-full">
             {completedCount} / {dailyTracker.tasks.length}
           </span>
@@ -200,15 +370,25 @@ const AzkarTabScreen = React.memo(function AzkarTabScreen({ onOpenAzkarCounter, 
                   >
                     <div
                       className={`w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 transition-all duration-300 shadow-inner ${
-                        done ? "bg-[#b88a4f] text-[#fdfcfb]" : "bg-[#e8dfd4] text-[#7f6a55]"
+                        done
+                          ? "bg-[#b88a4f] text-[#fdfcfb]"
+                          : "bg-[#e8dfd4] text-[#7f6a55]"
                       }`}
                     >
-                      {done ? <Check size={14} strokeWidth={3} /> : <div className="w-2 h-2 rounded-full bg-[#ddd2c4]"></div>}
+                      {done ? (
+                        <Check size={14} strokeWidth={3} />
+                      ) : (
+                        <div className="w-2 h-2 rounded-full bg-[#ddd2c4]"></div>
+                      )}
                     </div>
-                    
-                    <span className={`text-[15px] font-bold flex-1 text-right transition-colors duration-300 ${
-                      done ? "text-[#7f6a55] line-through decoration-[#7f6a55]/40" : "text-[#2b1a10]"
-                    }`}>
+
+                    <span
+                      className={`text-[15px] font-bold flex-1 text-right transition-colors duration-300 ${
+                        done
+                          ? "text-[#7f6a55] line-through decoration-[#7f6a55]/40"
+                          : "text-[#2b1a10]"
+                      }`}
+                    >
                       {task.text}
                     </span>
 
@@ -231,46 +411,50 @@ const AzkarTabScreen = React.memo(function AzkarTabScreen({ onOpenAzkarCounter, 
       >
         <div className="px-5 mb-4">
           <h2 className="text-[20px] font-bold text-[#2b1a10]">حصن المسلم</h2>
-          <p className="text-[13px] text-[#7f6a55] font-bold mt-1">أدعية وأذكار من السنة النبوية</p>
+          <p className="text-[13px] text-[#7f6a55] font-bold mt-1">
+            أدعية وأذكار من السنة النبوية
+          </p>
         </div>
-        
+
         <div className="px-5">
           <div className="cut-crystal-panel rounded-[28px] overflow-hidden pb-2 shadow-md">
             {hisnCategories.map(([cat, count], idx) => {
               const style = getHisnCategoryStyle(cat);
               const isLast = idx === hisnCategories.length - 1;
               return (
-              <button
-                key={cat}
-                onClick={() => onOpenHisnCategory(cat)}
-                className="relative w-full p-4 flex items-center gap-4 text-right transition-all duration-150 group hover:bg-[#e6dccf]/30 active:bg-[#e6dccf]/60"
-              >
-                <div className={`w-9 h-9 rounded-[10px] flex items-center justify-center flex-shrink-0 ${style.bg}`}>
-                  {style.icon}
-                </div>
+                <button
+                  key={cat}
+                  onClick={() => onOpenHisnCategory(cat)}
+                  className="relative w-full p-4 flex items-center gap-4 text-right transition-all duration-150 group hover:bg-[#e6dccf]/30 active:bg-[#e6dccf]/60"
+                >
+                  <div
+                    className={`w-9 h-9 rounded-[10px] flex items-center justify-center flex-shrink-0 ${style.bg}`}
+                  >
+                    {style.icon}
+                  </div>
 
-                <div className="flex-1">
-                  <h3 className="text-[15px] font-bold text-[#2b1a10] leading-tight mb-0.5">
-                    {cat}
-                  </h3>
-                  <p className="text-[12px] font-bold text-[#7f6a55]">
-                    {count} ذكر
-                  </p>
-                </div>
+                  <div className="flex-1">
+                    <h3 className="text-[15px] font-bold text-[#2b1a10] leading-tight mb-0.5">
+                      {cat}
+                    </h3>
+                    <p className="text-[12px] font-bold text-[#7f6a55]">
+                      {count} ذكر
+                    </p>
+                  </div>
 
-                <div className="text-[#b88a4f] opacity-50 group-hover:opacity-100 transition-opacity">
-                  <ChevronLeft size={18} strokeWidth={2.5} />
-                </div>
+                  <div className="text-[#b88a4f] opacity-50 group-hover:opacity-100 transition-opacity">
+                    <ChevronLeft size={18} strokeWidth={2.5} />
+                  </div>
 
-                {!isLast && (
-                  <div className="absolute bottom-0 left-0 right-16 h-[1px] bg-[#e6dccf]/60" />
-                )}
-              </button>
-            )})}
+                  {!isLast && (
+                    <div className="absolute bottom-0 left-0 right-16 h-[1px] bg-[#e6dccf]/60" />
+                  )}
+                </button>
+              );
+            })}
           </div>
         </div>
       </motion.div>
-
     </div>
   );
 });

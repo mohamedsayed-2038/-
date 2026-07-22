@@ -14,5 +14,5 @@ export const radioStations: RadioStation[] = [
     subtitle: "البث المباشر الرسمي للإذاعة",
     url: "https://stream.radiojar.com/8s5u5tpdtwzuv",
     logoType: "cairo",
-  }
+  },
 ];

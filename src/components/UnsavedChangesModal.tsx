@@ -45,7 +45,9 @@ export const UnsavedChangesModal = React.memo(function UnsavedChangesModal({
 
             {/* Title & Subtitle */}
             <div className="space-y-2">
-              <h3 className="text-[19.5px] font-bold text-[#2b1a10]">التغييرات غير محفوظة</h3>
+              <h3 className="text-[19.5px] font-bold text-[#2b1a10]">
+                التغييرات غير محفوظة
+              </h3>
               <p className="text-[13px] font-medium leading-relaxed text-[#7f6a55]">
                 تغييراتك غير محفوظة. هل أنت متأكد من مغادرة هذه الصفحة؟
               </p>
